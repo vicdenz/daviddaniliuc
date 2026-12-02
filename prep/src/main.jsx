@@ -45,6 +45,35 @@ import {
   AlertCircle,
 } from "lucide-react";
 import "./style.css";
+// Stable accent colours: known companies get fixed hues, everything else
+// (other companies, topics) hashes into the same restrained palette.
+const TONES = {
+  "CodeSignal ICA": "#f5c451",
+  Decagon: "#fb923c",
+  Microsoft: "#60a5fa",
+  "Personal collection": "#94a3b8",
+  "Squarepoint Capital": "#2dd4bf",
+  Stripe: "#818cf8",
+  Superhuman: "#f472b6",
+};
+const PALETTE = [
+  "#60a5fa",
+  "#34d399",
+  "#f472b6",
+  "#fbbf24",
+  "#a78bfa",
+  "#2dd4bf",
+  "#fb923c",
+  "#f87171",
+  "#a3e635",
+  "#38bdf8",
+];
+function tone(name) {
+  if (TONES[name]) return TONES[name];
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
 const appBase = import.meta.env.BASE_URL;
 const apiPath = (path) =>
   (import.meta.env.VITE_API_BASE || appBase + "api") + path;
@@ -196,7 +225,16 @@ function App() {
     [caseSearch, setCaseSearch] = useState(""),
     [modal, setModal] = useState(null),
     [file, setFile] = useState(null),
-    [hideSidebar, setHideSidebar] = useState(false);
+    [hideSidebar, setHideSidebar] = useState(false),
+    [navSearch, setNavSearch] = useState(""),
+    [expanded, setExpanded] = useState(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("prep-nav-open"));
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    });
   const [split, setSplit] = useState(
       Number(localStorage.getItem("prep-split")) || 44,
     ),
@@ -551,6 +589,27 @@ function App() {
   }
   const companies = [...new Set(library.flatMap((p) => p.companies))].sort(),
     topics = [...new Set(library.flatMap((p) => p.topics))].sort();
+  const navQuery = navSearch.trim().toLowerCase(),
+    navGroups = companies
+      .map((name) => {
+        const all = library.filter((p) => p.companies.includes(name));
+        const items = navQuery
+          ? all.filter((p) =>
+              (p.title + " " + name + " " + p.topics.join(" "))
+                .toLowerCase()
+                .includes(navQuery),
+            )
+          : all;
+        return { name, items, total: all.length };
+      })
+      .filter((g) => !navQuery || g.items.length);
+  function toggleGroup(name) {
+    const next = expanded.includes(name)
+      ? expanded.filter((n) => n !== name)
+      : [...expanded, name];
+    setExpanded(next);
+    localStorage.setItem("prep-nav-open", JSON.stringify(next));
+  }
   const filtered = library.filter(
     (p) =>
       (p.title + " " + p.companies.join(" ") + " " + p.topics.join(" "))
@@ -598,27 +657,101 @@ function App() {
           Practice workspace
         </button>
         <div className="sidebar-divider" />
-        <div className="workspace-label">Companies</div>
-        {["All companies", ...companies].map((c) => (
+        <label className="nav-search">
+          <Search size={14} />
+          <input
+            value={navSearch}
+            onChange={(e) => setNavSearch(e.target.value)}
+            placeholder="Search problems…"
+            aria-label="Search problems in sidebar"
+          />
+          {navSearch && (
+            <button
+              className="nav-search-clear"
+              aria-label="Clear sidebar search"
+              onClick={() => setNavSearch("")}
+            >
+              <X size={13} />
+            </button>
+          )}
+        </label>
+        <nav className="sidebar-scroll" aria-label="Problems by company">
           <button
-            key={c}
-            className={"collection " + (company === c ? "selected" : "")}
+            className={
+              "collection " + (company === "All companies" ? "selected" : "")
+            }
             onClick={() => {
-              setCompany(c);
+              setCompany("All companies");
               setView("library");
             }}
           >
-            <span
-              className={"collection-dot " + c.toLowerCase().split(" ")[0]}
-            />
-            {c === "All companies" ? "All problems" : c}
-            <span>
-              {c === "All companies"
-                ? library.length
-                : library.filter((p) => p.companies.includes(c)).length}
-            </span>
+            <span className="group-chevron-spacer" />
+            <span className="collection-dot all" />
+            <span className="collection-name">All problems</span>
+            <span className="collection-count">{library.length}</span>
           </button>
-        ))}
+          {navGroups.map(({ name, items, total }) => {
+            const open = navQuery ? true : expanded.includes(name);
+            return (
+              <div className="nav-group" key={name}>
+                <button
+                  className={
+                    "collection " + (company === name ? "selected" : "")
+                  }
+                  style={{ "--tone": tone(name) }}
+                  aria-expanded={open}
+                  onClick={() => {
+                    setCompany(name);
+                    setView("library");
+                    if (!navQuery) toggleGroup(name);
+                  }}
+                >
+                  <ChevronRight
+                    size={13}
+                    className={"group-chevron " + (open ? "open" : "")}
+                  />
+                  <span className="collection-dot" />
+                  <span className="collection-name">{name}</span>
+                  <span className="collection-count">
+                    {navQuery ? items.length + "/" + total : total}
+                  </span>
+                </button>
+                {open && (
+                  <ul className="nav-problems">
+                    {items.map((p) => (
+                      <li key={p.id}>
+                        <button
+                          className={
+                            "nav-problem " +
+                            (problem?.id === p.id && view === "practice"
+                              ? "active"
+                              : "")
+                          }
+                          title={p.title}
+                          onClick={() => openProblem(p.id)}
+                        >
+                          <span
+                            className={
+                              "nav-difficulty " + p.difficulty.toLowerCase()
+                            }
+                            aria-label={p.difficulty}
+                          />
+                          <span className="nav-problem-title">{p.title}</span>
+                          {p.status === "solved" && (
+                            <Check size={12} className="nav-solved" />
+                          )}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+          {navQuery && !navGroups.length && (
+            <p className="nav-empty">No problems match “{navSearch}”.</p>
+          )}
+        </nav>
         <div className="sidebar-bottom">
           <button
             className="subtle migration-link"
@@ -788,14 +921,18 @@ function App() {
                       <td>
                         <div className="company-tags">
                           {p.companies.map((c) => (
-                            <span key={c}>{c}</span>
+                            <span key={c} style={{ "--tone": tone(c) }}>
+                              {c}
+                            </span>
                           ))}
                         </div>
                       </td>
                       <td>
                         <div className="topic-tags">
                           {p.topics.slice(0, 2).map((t) => (
-                            <span key={t}>{t}</span>
+                            <span key={t} style={{ "--tone": tone(t) }}>
+                              {t}
+                            </span>
                           ))}
                         </div>
                       </td>
