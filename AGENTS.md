@@ -20,6 +20,7 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 - `npm run test:audio` — range/session tests; needs Node.js 22.6+
 - `npm run test:audio:http` — streaming/access tests against a running server with MP3s; override localhost:3000 with `AUDIO_TEST_BASE_URL`
 - `npm run check:audio` — validate the manifest and local MP3s
+- `npm run build:waveforms` — rebuild the player's waveforms; needs ffmpeg
 - `npm run sync:resume` / `npm run sync:transcript` — update the public PDF; add `-- --check` to exit 1 if missing or outdated without writing
 - `npm run test:prep` — Prep HTTP and restart persistence tests; needs a running server
 - `npm run deploy:preview` / `npm run deploy:prod` — CLI deployments
@@ -36,6 +37,7 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 - The manifest is the only track list for the player, endpoint and deployment check. IDs are unique and `session` is reserved. Its order is the display order; `"demo": true` shows a `[demo]` tag.
 - `/music?track=<id>` opens paused on that track, then the address bar settles on `/music`. Changing an ID breaks links shared with the old one.
 - Only the play control starts a song, including the system media play action. Selecting a song, next/previous and seeking all pause it, and a song stops when it ends.
+- `src/content/waveforms.json` holds the bar heights drawn by the player. After adding or replacing a song, run `npm run build:waveforms` and commit it; `check:audio` fails if it is missing or outdated.
 - `src/lib/music.ts` passes only display metadata and playback URLs to the client.
 - `/api/audio/[trackId]` streams with range support; `outputFileTracingIncludes` bundles the MP3s. Preserve cookie validation, session renewal and private/no-store caching.
 - Preview and Production need `AUDIO_SESSION_SECRET` (32+ characters), and changing it requires a redeploy. Only `next dev` has a fallback, so set it locally for `next start`.
@@ -56,6 +58,9 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 
 ## Constraints
 
+- Switches: `PAGE_SURFACE` in `src/app/layout.tsx` picks the paper or frosted sheet; `SHOW_LATEST_TRACK` in `src/components/portfolio/Portfolio.tsx` shows the home page song strip.
+- Text never waits for the backdrop: the loader sits behind the content and only hides the shader until its first frame.
+- Project previews in `public/previews/` are 1280x800 screenshots of the live sites; retake them when a site changes.
 - Preserve the shared loader, backdrop, footer, local fonts (`src/app/fonts/`) and reduced-motion support.
 - Keep one demand-driven shader plane; avoid heavy visual dependencies or post-processing without a clear reason.
 - Match the warm paper, black/gray and restrained blue styling. Keep layouts responsive and accessible.
