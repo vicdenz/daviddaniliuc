@@ -20,7 +20,7 @@
 .introduction :global(.name-underline) { font-size: var(--intro-name-size); }
 /* A text cursor after the headline: four blinks once the name is underlined, then it stays on. */
 .typedEnd { position: relative; white-space: nowrap; }
-.typedEnd::after { position: absolute; bottom: 0.15em; left: calc(100% + 0.1em); width: 0.09em; height: 0.84em; background: var(--blue); content: ""; animation: cursor-blink 1060ms step-end 900ms 4; }
+.typedEnd::after { position: absolute; bottom: 0.15em; left: calc(100% + 0.1em); width: 0.07em; height: 0.84em; background: var(--blue); content: ""; animation: cursor-blink 1060ms step-end 900ms 4; }
 .headerLinks { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
 .headerLinks a { display: grid; width: 26px; height: 26px; place-items: center; color: var(--ink); }
 .headerLinks a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

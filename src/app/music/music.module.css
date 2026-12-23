@@ -14,7 +14,7 @@
 .readout > div { min-width: 0; max-width: 100%; }
 /* One fixed line, so switching songs never moves the player. */
 .readoutTitle { overflow: hidden; height: 1.35em; margin-top: 3px !important; font-size: clamp(24px, 3.4vw, 34px); font-weight: 690; letter-spacing: -0.045em; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
-.readoutTitle .trackDemo { display: inline; padding-bottom: 0; border-bottom: 0; text-decoration: underline 2px; text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.readoutTitle .trackDemo { display: inline; }
 .time { flex: none; color: var(--music-muted); font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .transport { display: flex; align-items: stretch; gap: 6px; }
@@ -35,7 +35,7 @@
 }
 .transport button:hover { transform: translateY(-1px); }
 .transport button:active { transform: translateY(1px); }
-.transport button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.transport button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .transport button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.25; }
 .transport .playButton { width: 55px; background: var(--music-ink); color: var(--paper); font-size: 16px; }
 .transport .playButton svg { width: 20px; height: 20px; }
@@ -79,7 +79,7 @@
 .trackNumber { align-self: center; color: var(--music-muted); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
 .trackList button { align-self: stretch; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .trackTitle { display: block; overflow: hidden; font-size: clamp(19px, 2.4vw, 23px); font-weight: 690; letter-spacing: -0.035em; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
-.trackDemo { display: inline-block; margin-left: 0.45em; padding-bottom: 2px; border-bottom: 2px solid currentColor; color: var(--music-muted); }
+.trackDemo { display: inline-block; margin-left: 0.45em; color: var(--music-muted); }
 .trackList button:focus-visible .trackTitle { color: var(--music-muted); }
 .trackList button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
