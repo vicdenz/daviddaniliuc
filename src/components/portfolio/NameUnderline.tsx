@@ -10,7 +10,7 @@ type NameUnderlineProps = {
 	children: ReactNode;
 };
 
-const getUnderlineOffset = (element: HTMLElement) => -0.12 * Number.parseFloat(getComputedStyle(element).fontSize);
+const getUnderlineOffset = (element: HTMLElement) => -0.17 * Number.parseFloat(getComputedStyle(element).fontSize);
 
 export default function NameUnderline({ children }: NameUnderlineProps) {
 	const nameRef = useRef<HTMLSpanElement>(null);

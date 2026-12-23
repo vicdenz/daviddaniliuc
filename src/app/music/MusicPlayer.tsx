@@ -3,21 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-import type { MusicTrack } from "@/lib/music";
+import Waveform from "@/components/Waveform";
 import { AudioPlaybackRecovery, renewAudioSession } from "@/lib/audio-playback";
+import { formatTime } from "@/lib/format-time";
+import type { MusicTrack } from "@/lib/music";
 
 import styles from "./music.module.css";
 
 // Some browsers stop buffering on a dropped connection without firing an
 // error, so a long wait for data while playing is treated as a failed load.
 const stallTimeoutMs = 15_000;
-
-function formatTime(seconds: number, round = false) {
-	if (!Number.isFinite(seconds)) return "0:00";
-	const wholeSeconds = round ? Math.round(seconds) : Math.floor(seconds);
-	const minutes = Math.floor(wholeSeconds / 60);
-	return `${minutes}:${(wholeSeconds % 60).toString().padStart(2, "0")}`;
-}
 
 function hasMediaSession() {
 	return typeof navigator !== "undefined" && "mediaSession" in navigator;
@@ -377,8 +372,10 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 					<button type="button" onClick={() => moveTrack(1)} aria-label="Next track"><PlayerIcon name="next" /></button>
 				</div>
 
-				<label className={styles.progress}>
-					<span className={styles.srOnly}>Track position</span>
+				<label className={styles.progress} style={progressStyle}>
+					<span className="sr-only">Track position</span>
+					<Waveform className={styles.waveform} bars={track.waveform} />
+					<Waveform className={`${styles.waveform} ${styles.waveformPlayed}`} bars={track.waveform} />
 					<input
 						ref={progressRef}
 						type="range"
@@ -387,7 +384,7 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 						step="0.01"
 						disabled={!sessionReady}
 						value={Math.min(displayTime, duration)}
-						style={progressStyle}
+						aria-valuetext={`${formatTime(displayTime)} of ${formatTime(duration, true)}`}
 						onChange={(event) => {
 							if (audioRef.current) pausePlayback(audioRef.current);
 							setScrubTime(event.currentTarget.valueAsNumber);

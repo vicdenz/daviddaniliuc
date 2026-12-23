@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import ExternalLink from "@/components/ExternalLink";
 import LinkIcon from "@/components/LinkIcon";
 
 export default function SiteFooter() {
@@ -11,9 +12,9 @@ export default function SiteFooter() {
 				<Link href="/resume">resume</Link>
 			</nav>
 			<div className="site-footer-links">
-				<a href="https://github.com/vicdenz/" target="_blank" rel="noreferrer"><LinkIcon name="github" />GitHub</a>
-				<a href="https://www.linkedin.com/in/david-daniliuc/" target="_blank" rel="noreferrer"><LinkIcon name="linkedin" />LinkedIn</a>
-				<a href="https://x.com/daviddaniliuc_" target="_blank" rel="noreferrer"><LinkIcon name="twitter" />Twitter</a>
+				<ExternalLink href="https://github.com/vicdenz/"><LinkIcon name="github" />GitHub</ExternalLink>
+				<ExternalLink href="https://www.linkedin.com/in/david-daniliuc/"><LinkIcon name="linkedin" />LinkedIn</ExternalLink>
+				<ExternalLink href="https://x.com/daviddaniliuc_"><LinkIcon name="twitter" />Twitter</ExternalLink>
 			</div>
 		</footer>
 	);

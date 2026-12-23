@@ -1,11 +1,16 @@
 import { education, experiences, projects } from "@/content/portfolio";
+import ExternalLink from "@/components/ExternalLink";
 import LinkIcon from "@/components/LinkIcon";
 
 import ExperienceList from "./ExperienceList";
+import LatestTrack from "./LatestTrack";
 import NameUnderline from "./NameUnderline";
 import styles from "./Portfolio.module.css";
 import ProjectList from "./ProjectList";
 import SectionDivider from "./SectionDivider";
+
+// The song strip under the intro is built but not shown yet.
+const SHOW_LATEST_TRACK = false;
 
 export default function Portfolio() {
 	return (
@@ -15,13 +20,14 @@ export default function Portfolio() {
 					<h1 id="intro-title">I&apos;m <NameUnderline>David Daniliuc</NameUnderline>,<br />a cs student into building systems & making music;</h1>
 				</div>
 				<nav className={styles.headerLinks} aria-label="Social links">
-					<a href="https://github.com/vicdenz/" target="_blank" rel="noreferrer" aria-label="GitHub"><LinkIcon name="github" /></a>
-					<a href="https://www.linkedin.com/in/david-daniliuc/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkIcon name="linkedin" /></a>
+					<ExternalLink href="https://github.com/vicdenz/" label="GitHub"><LinkIcon name="github" /></ExternalLink>
+					<ExternalLink href="https://www.linkedin.com/in/david-daniliuc/" label="LinkedIn"><LinkIcon name="linkedin" /></ExternalLink>
 					<a href="mailto:david.daniliuc24@gmail.com" aria-label="Email David Daniliuc"><LinkIcon name="email" /></a>
-					<a href="https://x.com/daviddaniliuc_" target="_blank" rel="noreferrer" aria-label="X"><LinkIcon name="twitter" /></a>
+					<ExternalLink href="https://x.com/daviddaniliuc_" label="X"><LinkIcon name="twitter" /></ExternalLink>
 				</nav>
 			</section>
 
+			{SHOW_LATEST_TRACK && <LatestTrack />}
 			<SectionDivider label="learning" />
 			<ExperienceList entries={education} label="Education" reveal="reveal reveal-from-right reveal-offset-24 reveal-100" />
 			<SectionDivider delay="late" label="working" />

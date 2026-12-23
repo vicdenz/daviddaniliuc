@@ -34,6 +34,7 @@ interface PageCanvasProps {
 }
 
 export default function PageCanvas({ children }: PageCanvasProps) {
+	const [fontsReady, setFontsReady] = useState(false);
 	const [loaderPhase, setLoaderPhase] = useState<"loading" | "fading" | "ready">("loading");
 	const exitStarted = useRef(false);
 	const readyFrame = useRef<number | null>(null);
@@ -73,35 +74,38 @@ export default function PageCanvas({ children }: PageCanvasProps) {
 		};
 	}, [exitLoader]);
 
+	// Text is readable before hydration, so never move a visitor who has already scrolled.
 	useEffect(() => {
 		const previousScrollRestoration = window.history.scrollRestoration;
 		window.history.scrollRestoration = "manual";
-		window.scrollTo(0, 0);
 
 		return () => {
 			window.history.scrollRestoration = previousScrollRestoration;
 		};
 	}, []);
 
-	const handleBackdropReady = useCallback(() => {
-		const fontsReady = document.fonts?.ready ?? Promise.resolve();
-		void fontsReady.then(exitLoader);
-	}, [exitLoader]);
+	useEffect(() => {
+		let mounted = true;
+		void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+			if (mounted) setFontsReady(true);
+		});
+		return () => { mounted = false; };
+	}, []);
 
-	const pageReady = loaderPhase === "ready";
+	const backdropVisible = loaderPhase === "ready";
 	const loaderVisible = loaderPhase === "loading";
 	const handleLoaderTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
 		if (event.propertyName === "opacity" && loaderPhase === "fading") finishLoader();
 	};
 
 	return (
-		<PageReadyProvider value={pageReady}>
+		<PageReadyProvider value={fontsReady}>
 			<div className="page-canvas" style={pageAnimationStyle}>
 				{loaderPhase !== "ready" && <div className={`page-loader${loaderVisible ? "" : " page-loader-hidden"}`} aria-hidden="true" onTransitionEnd={handleLoaderTransitionEnd} />}
 				<Suspense fallback={null}>
-					<TopographicBackdrop onReady={handleBackdropReady} reveal={pageReady} />
+					<TopographicBackdrop onReady={exitLoader} reveal={backdropVisible} />
 				</Suspense>
-				<div className={`page-content${pageReady ? " page-content-ready" : ""}`}>{children}</div>
+				<div className="page-content">{children}</div>
 			</div>
 		</PageReadyProvider>
 	);

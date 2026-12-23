@@ -14,6 +14,8 @@ export type Project = {
 	description: string;
 	href: string;
 	repo: string;
+	/** Screenshot of the live site, 1280x800. */
+	preview: string;
 };
 
 export const experiences = [
@@ -71,6 +73,7 @@ export const projects = [
 		description: "AI workspace for context-aware tutoring, personalized study plans; built in under eight hours, won first place and $10,000 USD prize at the Lovable x UTMIST International Hackathon, invited to San Francisco to showcase",
 		href: "https://study-up-pi.vercel.app/",
 		repo: "https://github.com/vicdenz/study-up",
+		preview: "/previews/study-up.webp",
 	},
 	{
 		title: "Indus",
@@ -78,5 +81,6 @@ export const projects = [
 		description: "Financial intelligence platform for live market research, portfolio tracking, streaming charts, and AI-powered reports.",
 		href: "https://indus-trade.vercel.app/",
 		repo: "https://github.com/TryIndus/indus",
+		preview: "/previews/indus.webp",
 	},
 ] satisfies readonly Project[];
