@@ -17,7 +17,7 @@ export default function Portfolio() {
 		<main className={`site-page ${styles.portfolio}`}>
 			<section className={`${styles.introduction} reveal reveal-from-bottom reveal-offset-24 reveal-0`} aria-labelledby="intro-title">
 				<div className={styles.introCopy}>
-					<h1 id="intro-title">I&apos;m <NameUnderline>David Daniliuc</NameUnderline>,<br />a cs student into building systems & making music;</h1>
+					<h1 id="intro-title">I&apos;m <NameUnderline>David Daniliuc</NameUnderline>,<br />a cs student into building systems & making <span className={styles.typedEnd}>music;</span></h1>
 				</div>
 				<nav className={styles.headerLinks} aria-label="Social links">
 					<ExternalLink href="https://github.com/vicdenz/" label="GitHub"><LinkIcon name="github" /></ExternalLink>

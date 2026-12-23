@@ -18,6 +18,9 @@
 .introCopy { min-width: 0; flex: 1; }
 .introduction h1 { max-width: none; margin: 0 0 8px; font-size: var(--intro-copy-size); font-weight: 650; letter-spacing: -0.06em; line-height: 0.98; text-wrap: balance; }
 .introduction :global(.name-underline) { font-size: var(--intro-name-size); }
+/* A text cursor after the headline: four blinks once the name is underlined, then it stays on. */
+.typedEnd { position: relative; white-space: nowrap; }
+.typedEnd::after { position: absolute; bottom: 0.15em; left: calc(100% + 0.1em); width: 0.09em; height: 0.84em; background: var(--blue); content: ""; animation: cursor-blink 1060ms step-end 900ms 4; }
 .headerLinks { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
 .headerLinks a { display: grid; width: 26px; height: 26px; place-items: center; color: var(--ink); }
 .headerLinks a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
@@ -31,6 +34,9 @@
 .sectionDividerLabelText { display: inline-block; opacity: 0; transform: scale(0.78); transform-origin: left center; animation: section-divider-label-reveal var(--section-divider-reveal-duration) var(--section-divider-label-delay) both; }
 .sectionDividerRule { display: block; min-width: 0; height: 2px; flex: 1; background: var(--ink); }
 
+@keyframes cursor-blink {
+	50% { opacity: 0; }
+}
 @keyframes section-divider-label-reveal {
 	from { opacity: 0; transform: scale(0.78); animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0); }
 	82% { opacity: 1; transform: scale(1.025); animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }
@@ -112,6 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.typedEnd::after { animation: none; }
 	:global(.page-content) .sectionDividerLabelText { opacity: 1; animation: none; transform: none; }
 	.entryTitle, .projectTitleLink, .organizationLogo { transition: none; }
 	.projectEntry .projectPreview { transform: rotate(2deg); transition: none; }
