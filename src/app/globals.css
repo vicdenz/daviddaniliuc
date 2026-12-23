@@ -87,7 +87,7 @@ a:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
 	font-weight: 600;
 }
 /* Page surface behind the column and footer. The root layout picks one with <html data-surface>. */
-/* Paper (enabled): a near-opaque sheet over the noise. */
+/* Paper (enabled): a near-opaque sheet over the noise. The backdrop redraws the faint area behind it less often. */
 html[data-surface="paper"] .site-page,
 html[data-surface="paper"] .site-footer {
 	background: rgba(250, 248, 240, 0.97);

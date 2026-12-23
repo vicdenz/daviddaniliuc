@@ -1,6 +1,6 @@
 # David Daniliuc — Website
 
-Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
+Personal site: Next.js, React, TypeScript and a hand-written WebGL 2 backdrop.
 
 ## Useful places
 
@@ -61,8 +61,8 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 - Switches: `PAGE_SURFACE` in `src/app/layout.tsx` picks the paper or frosted sheet; `SHOW_LATEST_TRACK` in `src/components/portfolio/Portfolio.tsx` shows the home page song strip.
 - Text never waits for the backdrop: the loader sits behind the content and only hides the shader until its first frame.
 - Project previews in `public/previews/` are 1280x800 screenshots of the live sites; retake them when a site changes.
-- Preserve the shared loader, backdrop, footer, local fonts (`src/app/fonts/`) and reduced-motion support.
-- Keep one demand-driven shader plane; avoid heavy visual dependencies or post-processing without a clear reason.
+- Preserve the shared loader, backdrop, footer, local fonts (`src/app/fonts/`; the site loads the `Latin` and `Caption` subsets made from the `Variable` files, so re-subset with `pyftsubset` for other characters or weights) and reduced-motion support.
+- Keep one demand-driven shader pass in `src/components/backdrop/`. It redraws the faint area behind the paper sheets one band per frame and rests at 30 fps; avoid heavy visual dependencies or post-processing without a clear reason.
 - Match the warm paper, black/gray and restrained blue styling. Keep layouts responsive and accessible.
 - Keep facts and links accurate; do not invent claims or metrics.
 - Prefer focused changes and relevant validation.

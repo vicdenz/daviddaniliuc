@@ -1,14 +1,11 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type TransitionEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type TransitionEvent, type ReactNode } from "react";
 
 import { SITE_ANIMATION } from "@/components/backdrop/config";
 import { PageReadyProvider } from "@/components/PageReadyContext";
+import TopographicBackdrop from "@/components/TopographicBackdrop";
 
-// Start fetching the graphics bundle as soon as the page shell hydrates rather
-// than waiting for Suspense to render the lazy component.
-const topographicBackdropModule = import("@/components/TopographicBackdrop");
-const TopographicBackdrop = lazy(() => topographicBackdropModule);
 const pageAnimationStyle = {
 	"--loader-fade-duration": `${SITE_ANIMATION.loaderFadeMs}ms`,
 	"--loader-fade-easing": SITE_ANIMATION.loaderFadeEasing,
@@ -102,9 +99,7 @@ export default function PageCanvas({ children }: PageCanvasProps) {
 		<PageReadyProvider value={fontsReady}>
 			<div className="page-canvas" style={pageAnimationStyle}>
 				{loaderPhase !== "ready" && <div className={`page-loader${loaderVisible ? "" : " page-loader-hidden"}`} aria-hidden="true" onTransitionEnd={handleLoaderTransitionEnd} />}
-				<Suspense fallback={null}>
-					<TopographicBackdrop onReady={exitLoader} reveal={backdropVisible} />
-				</Suspense>
+				<TopographicBackdrop onReady={exitLoader} reveal={backdropVisible} />
 				<div className="page-content">{children}</div>
 			</div>
 		</PageReadyProvider>

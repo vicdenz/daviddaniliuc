@@ -1,8 +1,8 @@
-// Vertex shader
-varying vec2 vUv;
+#version 300 es
+// One triangle that covers the whole canvas, so no vertex buffers are needed.
+out vec2 vUv;
 
 void main() {
-    vUv = uv;
-	vec4 projectedPosition = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-	gl_Position = projectedPosition;
+	vUv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+	gl_Position = vec4(vUv * 2.0 - 1.0, 0.0, 1.0);
 }
