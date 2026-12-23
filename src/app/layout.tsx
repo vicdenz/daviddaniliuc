@@ -6,9 +6,9 @@ import SiteFooter from "@/components/SiteFooter";
 
 import "./globals.css";
 
-const geist = localFont({ src: "./fonts/Geist-Variable.woff2", weight: "100 900", variable: "--font-geist" });
-// Only project preview captions use the mono, so it loads when one is first shown.
-const geistMono = localFont({ src: "./fonts/GeistMono-Variable.woff2", weight: "100 900", variable: "--font-geist-mono", preload: false });
+const geist = localFont({ src: "./fonts/Geist-Latin.woff2", weight: "100 900", variable: "--font-geist" });
+// Only project preview captions use the mono, so this file holds just ASCII at one weight.
+const geistMono = localFont({ src: "./fonts/GeistMono-Caption.woff2", weight: "500", variable: "--font-geist-mono", preload: false });
 
 // Page surface behind the content: "paper" is a solid sheet over the noise,
 // "frosted" a translucent sheet that blurs it. Frosted is built but not in use.

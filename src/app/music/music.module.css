@@ -56,7 +56,7 @@
 	border: 0;
 	background: transparent;
 	cursor: pointer;
-	touch-action: none;
+	touch-action: pan-y;
 }
 .progress input::-webkit-slider-runnable-track { height: 100%; background: transparent; }
 .progress input::-moz-range-track { height: 100%; background: transparent; }
