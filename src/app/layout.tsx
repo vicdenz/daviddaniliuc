@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 
 import PageCanvas from "@/components/PageCanvas";
 import SiteFooter from "@/components/SiteFooter";
+import { ropeProperties } from "@/lib/rope";
 
 import "./globals.css";
 
@@ -28,7 +29,7 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en" className={`${geist.variable} ${geistMono.variable}`} data-surface={PAGE_SURFACE}>
+		<html lang="en" className={`${geist.variable} ${geistMono.variable}`} data-surface={PAGE_SURFACE} style={ropeProperties}>
 			<body>
 				<PageCanvas>
 					{children}
