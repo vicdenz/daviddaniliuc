@@ -1,6 +1,5 @@
 import { education, experiences, projects } from "@/content/portfolio";
-import ExternalLink from "@/components/ExternalLink";
-import LinkIcon from "@/components/LinkIcon";
+import SocialLinks from "@/components/SocialLinks";
 
 import ExperienceList from "./ExperienceList";
 import LatestTrack from "./LatestTrack";
@@ -20,10 +19,7 @@ export default function Portfolio() {
 					<h1 id="intro-title">I&apos;m <NameUnderline>David Daniliuc</NameUnderline>,<br />a cs student into building systems & making <span className={styles.typedEnd}>music;</span></h1>
 				</div>
 				<nav className={styles.headerLinks} aria-label="Social links">
-					<ExternalLink href="https://github.com/vicdenz/" label="GitHub"><LinkIcon name="github" /></ExternalLink>
-					<ExternalLink href="https://www.linkedin.com/in/david-daniliuc/" label="LinkedIn"><LinkIcon name="linkedin" /></ExternalLink>
-					<a href="mailto:david.daniliuc24@gmail.com" aria-label="Email David Daniliuc"><LinkIcon name="email" /></a>
-					<ExternalLink href="https://x.com/daviddaniliuc_" label="X"><LinkIcon name="twitter" /></ExternalLink>
+					<SocialLinks />
 				</nav>
 			</section>
 
