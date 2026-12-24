@@ -95,6 +95,32 @@ html[data-surface="paper"] .site-footer {
 	border-radius: 18px;
 	box-shadow: 0 30px 70px -40px rgba(24, 40, 59, 0.45);
 }
+/* The paper sheet is the top page of a stack, tied down its left edge with rope. Each page below is a paper shadow over
+   an ink one that is slightly larger, so the stack follows the sheet at any size. */
+html[data-surface="paper"] .site-page {
+	position: relative;
+	border-radius: 3px 18px 18px 3px;
+	box-shadow:
+		-3px 2.5px 0 var(--paper), -3px 2.5px 0 0.8px #05090d,
+		-6px 5px 0 var(--paper), -6px 5px 0 0.8px #05090d,
+		-9px 7.5px 0 var(--paper), -9px 7.5px 0 1.2px #05090d,
+		0 30px 70px -40px rgba(24, 40, 59, 0.45);
+}
+/* Keeps the footer above the stack's shadow. */
+html[data-surface="paper"] .site-footer { position: relative; }
+/* One rope wrap from src/lib/rope.ts, repeated. "space" fits as many whole wraps as the height allows and spreads them
+   evenly, so every page is tied the same way whatever its length. */
+html[data-surface="paper"] .site-page::before {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	/* The sheet has a 1px border, and its edge is where the rope bends. */
+	left: calc(var(--rope-wide-left) - 1px);
+	width: var(--rope-wide-width);
+	background: var(--rope-wide) left top / var(--rope-wide-size) no-repeat space;
+	pointer-events: none;
+	content: "";
+}
 /* Frosted (disabled): a translucent sheet that blurs the noise behind it. */
 html[data-surface="frosted"] .site-page,
 html[data-surface="frosted"] .site-footer {
@@ -198,6 +224,17 @@ html[data-surface] .site-footer { padding-top: 18px; padding-bottom: 18px; }
 	}
 	html[data-surface] .site-page,
 	html[data-surface] .site-footer { border-radius: 14px; }
+	/* A thinner stack, with the sheets moved over to make room for it. */
+	html[data-surface="paper"] .site-page,
+	html[data-surface="paper"] .site-footer { width: calc(100% - 16px); margin-left: 11px; }
+	html[data-surface="paper"] .site-page {
+		border-radius: 3px 14px 14px 3px;
+		box-shadow:
+			-2px 1.5px 0 var(--paper), -2px 1.5px 0 0.8px #05090d,
+			-4px 3px 0 var(--paper), -4px 3px 0 1.1px #05090d,
+			0 30px 70px -40px rgba(24, 40, 59, 0.45);
+	}
+	html[data-surface="paper"] .site-page::before { left: calc(var(--rope-narrow-left) - 1px); width: var(--rope-narrow-width); background-image: var(--rope-narrow); background-size: var(--rope-narrow-size); }
 	html[data-surface] .site-footer { padding-top: 4px; padding-bottom: 4px; }
 	.site-footer-pages,
 	.site-footer-links { align-self: stretch; justify-content: space-between; gap: 0; }
