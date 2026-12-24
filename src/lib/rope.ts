@@ -6,79 +6,87 @@ type RopeWrap = {
 	drop: number;
 	/** How far the rope lies on the sheet. */
 	tail: number;
-	/** Height of the tile, which is the smallest gap between two wraps. */
+	strands: number;
+	/** Width of the cut between strands. Cuts under 1px blur on ordinary screens. */
+	cut: number;
+	/** Distance from one wrap to the next, in whole px. */
 	spacing: number;
 };
 
 type Point = readonly [x: number, y: number];
 
-const INK = "#05090d";
 const BLUE = "#2457d6";
 const PAPER = "#faf8f0";
-/** Room round the rope for its outline. */
-const MARGIN = 2;
-/** Browsers draw a repeated SVG at its own size, so it is made larger and scaled down to stay sharp on dense screens. */
-const DENSITY = 4;
+/** Paper-coloured edge that lifts the rope off the lines behind it. */
+const HALO = 1.3;
+/** Angle of the cuts to the rope. */
+const TWIST = (56 * Math.PI) / 180;
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /**
- * Draws one rope wrap as an SVG tile. The rope runs over the edge of the page stack and is built from strands
- * placed by distance along that path, so the twist stays even through the bend at any size.
+ * Draws one rope wrap as an SVG tile: a solid cord that bends over the edge of the page stack, cut into equal
+ * strands. Cuts are placed by distance along the cord and turn with it, so the twist stays even round the bend.
  */
-function ropeWrap({ thickness, over, drop, tail, spacing }: RopeWrap) {
+function ropeWrap({ thickness, over, drop, tail, strands, cut, spacing }: RopeWrap) {
 	const middle = spacing / 2;
-	const edge = MARGIN + thickness / 2 + over;
-	const width = Math.ceil(edge + tail + MARGIN);
-	const slope = Math.hypot(over, drop);
-	const length = slope + tail;
+	const margin = thickness / 2 + HALO;
+	const edge = Math.ceil(margin + over);
+	const width = Math.ceil(edge + tail + margin);
 
-	// A point `along` the rope and `across` it, from -1 (upper side) to 1 (lower side).
-	const at = (along: number, across: number): Point => {
-		const s = Math.min(length, Math.max(0, along));
-		// Turn gradually from the slope to level, so strands fan round the bend instead of folding.
-		const bend = Math.min(1, Math.max(0, (s - slope) / thickness + 0.5));
-		const angle = -Math.atan2(drop, over) * (1 - bend);
-		const [x, y] = s < slope
-			? [edge - over * (1 - s / slope), middle + drop * (1 - s / slope)]
-			: [edge + s - slope, middle];
-		const toEnd = Math.min(s, length - s) / (thickness / 2);
-		const half = (thickness / 2) * Math.sqrt(Math.min(1, 0.2 + toEnd));
-		return [x - Math.sin(angle) * across * half, y + Math.cos(angle) * across * half];
-	};
-	const text = ([x, y]: Point) => `${round(x)} ${round(y)}`;
+	const start: Point = [edge - over, middle + drop];
+	const control: Point = [edge - over * 0.25, middle];
+	const level: Point = [edge + over * 0.4, middle];
+	const end: Point = [edge + tail, middle];
+	const cord = `M${start.map(round).join(" ")}Q${control.map(round).join(" ")} ${level.map(round).join(" ")}H${round(end[0])}`;
 
-	const pitch = length / Math.round(length / (thickness * 0.6));
-	const lean = thickness * 1.05;
-	const seam = (along: number) => `${text(at(along + lean / 2, -1))}Q${text(at(along + lean / 4, -0.3))} ${text(at(along, 0))}T${text(at(along - lean / 2, 1))}`;
-	const seams: string[] = [];
-	const upper: string[] = [];
-	const lower: string[] = [];
-	for (let along = 0; along <= length + 0.01; along += pitch) {
-		if (along > pitch / 2 && along < length - pitch / 2) seams.push(`M${seam(along)}`);
-		// Each strand swells a little past the rope's sides, which gives it a rope outline rather than a tube's.
-		upper.push(`Q${text(at(along + pitch / 2, -1.35))} ${text(at(along + pitch, -1))}`);
-		lower.unshift(`Q${text(at(along - pitch / 2, 1.35))} ${text(at(along - pitch, 1))}`);
+	// The cord as short steps, to measure distance along it. The first and last carry on through the round ends.
+	const points: Point[] = Array.from({ length: 41 }, (_, i) => {
+		const t = i / 40;
+		const mix = (axis: 0 | 1) => (1 - t) ** 2 * start[axis] + 2 * t * (1 - t) * control[axis] + t ** 2 * level[axis];
+		return [mix(0), mix(1)];
+	});
+	points.push(end);
+	const steps = points.slice(1).map((to, i) => {
+		const from = points[i];
+		return { from, length: Math.hypot(to[0] - from[0], to[1] - from[1]), angle: Math.atan2(to[1] - from[1], to[0] - from[0]) };
+	});
+	const length = steps.reduce((sum, step) => sum + step.length, 0);
+
+	const reach = (thickness / 2 + HALO) / Math.sin(TWIST);
+	let cuts = "";
+	for (let i = 1; i < strands; i++) {
+		let along = (i / strands) * (length + thickness) - thickness / 2;
+		const step = steps.find((candidate, index) => {
+			if (along <= candidate.length || index === steps.length - 1) return true;
+			along -= candidate.length;
+			return false;
+		})!;
+		const x = step.from[0] + Math.cos(step.angle) * along;
+		const y = step.from[1] + Math.sin(step.angle) * along;
+		const dx = Math.cos(step.angle - TWIST) * reach;
+		const dy = Math.sin(step.angle - TWIST) * reach;
+		cuts += `M${round(x - dx)} ${round(y - dy)}L${round(x + dx)} ${round(y + dy)}`;
 	}
-	const outline = `M${text(at(0, -1))}${upper.join("")}L${text(at(length, 1))}${lower.join("")}Z`;
 
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * DENSITY}" height="${spacing * DENSITY}" viewBox="0 0 ${width} ${spacing}" fill="none" stroke-linejoin="round" stroke-linecap="round">`
-		+ `<path d="${outline}" fill="${BLUE}" stroke="${INK}" stroke-width="1.1"/>`
-		+ `<path d="${seams.join("")}" stroke="${PAPER}" stroke-width="${round(thickness * 0.15)}"/></svg>`;
-	return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: `${width}px ${spacing}px`, width: `${width}px`, left: `${-edge}px` };
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${spacing}" fill="none">`
+		+ `<g stroke-linecap="round"><path d="${cord}" stroke="${PAPER}" stroke-width="${thickness + HALO * 2}"/>`
+		+ `<path d="${cord}" stroke="${BLUE}" stroke-width="${thickness}"/></g>`
+		+ `<path d="${cuts}" stroke="${PAPER}" stroke-width="${cut}"/></svg>`;
+	return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, width: `${width}px`, left: `${-edge}px`, spacing: `${spacing}px` };
 }
 
-const wide = ropeWrap({ thickness: 6, over: 9.6, drop: 8, tail: 19, spacing: 92 });
-const narrow = ropeWrap({ thickness: 4.4, over: 4.8, drop: 3.6, tail: 8, spacing: 78 });
+const wide = ropeWrap({ thickness: 5.5, over: 9.6, drop: 8, tail: 15, strands: 5, cut: 1.4, spacing: 92 });
+const narrow = ropeWrap({ thickness: 4.5, over: 4.8, drop: 3.6, tail: 4.5, strands: 3, cut: 1.3, spacing: 78 });
 
 /** Custom properties for the sheet binding in globals.css. */
 export const ropeProperties = {
 	"--rope-wide": wide.image,
-	"--rope-wide-size": wide.size,
 	"--rope-wide-width": wide.width,
 	"--rope-wide-left": wide.left,
+	"--rope-wide-spacing": wide.spacing,
 	"--rope-narrow": narrow.image,
-	"--rope-narrow-size": narrow.size,
 	"--rope-narrow-width": narrow.width,
 	"--rope-narrow-left": narrow.left,
+	"--rope-narrow-spacing": narrow.spacing,
 } as Record<string, string>;
