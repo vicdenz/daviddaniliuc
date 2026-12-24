@@ -15,10 +15,11 @@ type RopeWrap = {
 
 type Point = readonly [x: number, y: number];
 
+const INK = "#05090d";
 const BLUE = "#2457d6";
 const PAPER = "#faf8f0";
-/** Paper-coloured edge that lifts the rope off the lines behind it. */
-const HALO = 1.3;
+/** Width of the ink line round the rope. */
+const OUTLINE = 1;
 /** Angle of the cuts to the rope. */
 const TWIST = (56 * Math.PI) / 180;
 
@@ -30,7 +31,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
  */
 function ropeWrap({ thickness, over, drop, tail, strands, cut, spacing }: RopeWrap) {
 	const middle = spacing / 2;
-	const margin = thickness / 2 + HALO;
+	const margin = thickness / 2 + OUTLINE;
 	const edge = Math.ceil(margin + over);
 	const width = Math.ceil(edge + tail + margin);
 
@@ -53,7 +54,7 @@ function ropeWrap({ thickness, over, drop, tail, strands, cut, spacing }: RopeWr
 	});
 	const length = steps.reduce((sum, step) => sum + step.length, 0);
 
-	const reach = (thickness / 2 + HALO) / Math.sin(TWIST);
+	const reach = (thickness / 2 + OUTLINE) / Math.sin(TWIST);
 	let cuts = "";
 	for (let i = 1; i < strands; i++) {
 		let along = (i / strands) * (length + thickness) - thickness / 2;
@@ -70,9 +71,11 @@ function ropeWrap({ thickness, over, drop, tail, strands, cut, spacing }: RopeWr
 	}
 
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${spacing}" fill="none">`
-		+ `<g stroke-linecap="round"><path d="${cord}" stroke="${PAPER}" stroke-width="${thickness + HALO * 2}"/>`
+		+ `<mask id="cord" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${spacing}"><path d="${cord}" stroke="#fff" stroke-width="${thickness}" stroke-linecap="round"/></mask>`
+		+ `<g stroke-linecap="round"><path d="${cord}" stroke="${INK}" stroke-width="${thickness + OUTLINE * 2}"/>`
 		+ `<path d="${cord}" stroke="${BLUE}" stroke-width="${thickness}"/></g>`
-		+ `<path d="${cuts}" stroke="${PAPER}" stroke-width="${cut}"/></svg>`;
+		// The mask keeps the cuts inside the outline, so it stays one smooth line.
+		+ `<path d="${cuts}" stroke="${PAPER}" stroke-width="${cut}" mask="url(#cord)"/></svg>`;
 	return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, width: `${width}px`, left: `${-edge}px`, spacing: `${spacing}px` };
 }
 
