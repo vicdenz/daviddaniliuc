@@ -18,7 +18,7 @@ export default function ProjectList({ projects }: ProjectListProps) {
 				<article className={`${styles.entry} ${styles.projectEntry}`} key={project.title}>
 					<div className={styles.entryCopy}>
 						<div className={styles.projectHeader}>
-							<h2><ExternalLink className={styles.projectTitleLink} href={project.href}>{project.title}</ExternalLink></h2>
+							<h2 className={styles.entryHeading}><ExternalLink className={styles.projectTitleLink} href={project.href}>{project.title}</ExternalLink></h2>
 							<div className={styles.projectLinks}>
 								<ExternalLink href={project.href} label={project.title}><LinkIcon name="external" />Visit</ExternalLink>
 								<ExternalLink href={project.repo} label={project.title}><LinkIcon name="github" />Source</ExternalLink>

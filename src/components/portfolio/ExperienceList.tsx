@@ -22,7 +22,7 @@ export default function ExperienceList({ entries, label, reveal }: ExperienceLis
 							<ExternalLink className={styles.organizationLogo} href={entry.href} label={`${entry.organization} website`} style={{ "--organization-logo-scale": entry.logoScale ?? 1 } as CSSProperties}>
 								<Image src={entry.logo} alt="" aria-hidden="true" width={50} height={50} sizes="50px" draggable={false} />
 							</ExternalLink>
-							<h2>
+							<h2 className={styles.entryHeading}>
 								<span className={styles.entryTitle}>{entry.organization}</span>
 								{(entry.role || entry.period) && (
 									<span className={styles.entryMeta}>
