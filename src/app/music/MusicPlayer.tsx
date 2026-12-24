@@ -3,9 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-import NameUnderline from "@/components/portfolio/NameUnderline";
-import shared from "@/components/portfolio/Portfolio.module.css";
-import SectionDivider from "@/components/portfolio/SectionDivider";
 import Waveform from "@/components/Waveform";
 import { AudioPlaybackRecovery, renewAudioSession } from "@/lib/audio-playback";
 import { formatTime } from "@/lib/format-time";
@@ -32,19 +29,6 @@ function syncPositionState(audio: HTMLAudioElement) {
 	} catch {
 		// Position state is optional; an invalid or unsupported update is ignored.
 	}
-}
-
-const markBarCount = 9;
-
-/** Shrinks a song's waveform to a few bars, used as its logo in the track list. */
-function markBars(waveform: readonly number[]) {
-	const size = waveform.length / markBarCount;
-	const bars = Array.from({ length: waveform.length ? markBarCount : 0 }, (_, index) => {
-		const part = waveform.slice(Math.floor(index * size), Math.max(Math.floor((index + 1) * size), Math.floor(index * size) + 1));
-		return part.reduce((sum, bar) => sum + bar, 0) / part.length;
-	});
-	const loudest = Math.max(...bars, 1);
-	return bars.map((bar) => Math.round((bar / loudest) * 100));
 }
 
 type PlayerIconName = "previous" | "play" | "pause" | "next";
@@ -359,14 +343,13 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 	}, [isPlaying]);
 
 	return (
-		<main className={`site-page ${shared.portfolio} ${styles.music}`}>
-			<header className={`${shared.introduction} ${styles.header} reveal reveal-from-bottom reveal-offset-24 reveal-0`}>
-				<h1>My <NameUnderline>music</NameUnderline>;</h1>
-				<nav className={shared.projectLinks} aria-label="Back"><Link href="/">Back home</Link></nav>
+		<main className={`site-page ${styles.music}`}>
+			<header className={`${styles.header} reveal reveal-from-bottom reveal-offset-24 reveal-0`}>
+				<h1 className="site-page-title">My music;</h1>
+				<Link href="/">Back home</Link>
 			</header>
 
-			<SectionDivider label="playing" />
-			<section className={`${shared.index} reveal reveal-from-right reveal-offset-24 reveal-100`} aria-label="Music player">
+			<section className={`${styles.player} reveal reveal-from-right reveal-offset-24 reveal-100`} aria-label="Music player">
 				<audio
 					ref={audioRef}
 					preload="metadata"
@@ -405,19 +388,18 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 					onError={handlePlaybackError}
 				/>
 
-				<div className={`${shared.entryCopy} ${styles.readout}`}>
-					<p className={shared.entryHeading}>
-						<span aria-live="polite">{track.title}</span>
-						<span className={`${shared.entryMeta} ${styles.time}`}>
-							<span className={shared.entryMetaSeparator}> · </span>
-							{track.demo && "[demo] · "}{formatTime(displayTime)} / {formatTime(duration, true)}
-						</span>
-					</p>
-					<div className={styles.transport}>
-						<button type="button" onClick={() => moveTrack(-1)} aria-label="Previous track"><PlayerIcon name="previous" /></button>
-						<button className={styles.playButton} type="button" onClick={togglePlayback} aria-label={isPlaying ? "Pause" : "Play"}><PlayerIcon name={isPlaying ? "pause" : "play"} /></button>
-						<button type="button" onClick={() => moveTrack(1)} aria-label="Next track"><PlayerIcon name="next" /></button>
+				<div className={styles.readout}>
+					<div>
+						<p className={styles.readoutLabel}>now playing</p>
+						<p className={styles.readoutTitle} aria-live="polite">{track.title}{track.demo && <span className={styles.trackDemo}>[demo]</span>}</p>
 					</div>
+					<p className={styles.time}>{formatTime(displayTime)} / {formatTime(duration, true)}</p>
+				</div>
+
+				<div className={styles.transport}>
+					<button type="button" onClick={() => moveTrack(-1)} aria-label="Previous track"><PlayerIcon name="previous" /></button>
+					<button className={styles.playButton} type="button" onClick={togglePlayback} aria-label={isPlaying ? "Pause" : "Play"}><PlayerIcon name={isPlaying ? "pause" : "play"} /></button>
+					<button type="button" onClick={() => moveTrack(1)} aria-label="Next track"><PlayerIcon name="next" /></button>
 				</div>
 
 				<label className={styles.progress} style={progressStyle}>
@@ -462,20 +444,17 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 				</div>
 			</section>
 
-			<SectionDivider delay="late" label="tracks" />
-			<section className={`${shared.index} reveal reveal-from-right reveal-offset-24 reveal-200`} aria-label="Tracks">
+			<section className="reveal reveal-from-left reveal-offset-24 reveal-200" aria-labelledby="track-list-title">
+				<div className={styles.archiveHeading}>
+					<h2 id="track-list-title">Tracks</h2>
+					<span>{musicTracks.length.toString().padStart(2, "0")} songs</span>
+				</div>
 				<ol className={styles.trackList}>
 					{musicTracks.map((track, index) => (
-						<li className={`${shared.entry} ${shared.organizationEntry}`} key={track.source}>
-							<button className={`${shared.entryCopy} ${styles.track}`} type="button" onClick={() => selectTrack(index)} aria-label={`Select ${track.title}`} aria-current={index === activeTrack ? "true" : undefined}>
-								<span className={shared.organizationLogo}><Waveform className={styles.trackMark} bars={markBars(track.waveform)} /></span>
-								<span className={shared.entryHeading}>
-									<span className={shared.entryTitle}>{track.title}</span>
-									<span className={shared.entryMeta}>
-										<span className={shared.entryMetaSeparator}> · </span>
-										{track.demo && "[demo] · "}{formatTime(track.durationSeconds, true)}
-									</span>
-								</span>
+						<li className={index === activeTrack ? styles.activeTrack : undefined} key={track.source}>
+							<span className={styles.trackNumber}>{(index + 1).toString().padStart(2, "0")}</span>
+							<button type="button" onClick={() => selectTrack(index)} aria-label={`Select ${track.title}`} aria-current={index === activeTrack ? "true" : undefined}>
+								<span className={styles.trackTitle}>{track.title}{track.demo && <span className={styles.trackDemo}>[demo]</span>}</span>
 							</button>
 						</li>
 					))}

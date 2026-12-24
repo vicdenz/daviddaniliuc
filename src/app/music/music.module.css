@@ -1,16 +1,25 @@
-/* The page shares its layout and type with the home page (Portfolio.module.css). */
 .music {
 	--music-ink: #05090d;
+	--music-muted: #465565;
 	--music-error: #a13f38;
 	--page-min-height: calc(100svh - 180px);
 	--page-min-height-mobile: calc(100svh - 140px);
+	--page-bottom-padding: 22px;
+	--page-bottom-padding-mobile: 16px;
 }
 
-.music .header h1 { flex: 1; }
-.music .header nav { flex: none; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+.header > a { flex: none; font-size: 16px; font-weight: 650; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 
-.readout { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.time { font-variant-numeric: tabular-nums; }
+.player { margin-bottom: 18px; }
+.readout { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 12px; }
+.readout p { margin: 0; }
+.readoutLabel { color: var(--music-muted); font-size: 13px; font-weight: 650; letter-spacing: 0.11em; }
+.readout > div { min-width: 0; max-width: 100%; }
+/* One fixed line, so switching songs never moves the player. */
+.readoutTitle { overflow: hidden; height: 1.35em; margin-top: 3px !important; font-size: clamp(24px, 3.4vw, 34px); font-weight: 690; letter-spacing: -0.045em; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.readoutTitle .trackDemo { display: inline; }
+.time { flex: none; color: var(--music-muted); font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .transport { display: flex; align-items: stretch; gap: 6px; }
 .transport button {
@@ -64,23 +73,31 @@
 .playbackStatus { min-height: 20px; margin-top: 9px; }
 .playbackError { display: block; color: var(--music-error); font-size: 13px; font-weight: 600; line-height: 20px; }
 
-.trackList { margin: 0; padding: 0; list-style: none; }
-.track { display: block; width: 100%; padding: 5px 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.track:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-.track .trackMark { display: block; width: 100%; height: 72%; color: #87919a; transition: color 140ms ease-in; }
-.track:hover .trackMark { color: var(--music-ink); }
-.track[aria-current] .trackMark { color: var(--blue); }
+.archiveHeading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.archiveHeading h2 { margin: 0; font-size: clamp(25px, 3.2vw, 32px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; }
+.archiveHeading span { color: var(--music-muted); font-size: 13px; font-weight: 650; letter-spacing: 0.11em; }
+.trackList { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.trackList li { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; min-height: 52px; padding: 4px 10px; transition: transform 140ms ease-in; }
+.trackList li:hover { transform: translateX(1px); }
+.trackList li.activeTrack { background: linear-gradient(90deg, rgba(70, 85, 101, 0.13), rgba(220, 229, 242, 0.3) 72%, transparent); }
+.trackNumber { align-self: center; color: var(--music-muted); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+.trackList button { align-self: stretch; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.trackTitle { display: block; overflow: hidden; font-size: clamp(19px, 2.4vw, 23px); font-weight: 690; letter-spacing: -0.035em; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+.trackDemo { display: inline-block; margin-left: 0.45em; color: var(--music-muted); }
+.trackList button:focus-visible .trackTitle { color: var(--music-muted); }
+.trackList button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
 @media (max-width: 680px) {
-	.music .header { display: flex; }
-	.readout { align-items: stretch; flex-direction: column; gap: 14px; }
+	.header { margin-bottom: 26px; }
+	.readout { align-items: flex-start; flex-direction: column; gap: 9px; }
 	.transport button { width: 52px; height: 48px; }
 	.transport .playButton { width: 68px; }
 	.progress { height: 56px; }
-	.track { padding: 0; }
+	.header > a { display: inline-flex; min-height: 44px; align-items: center; }
+	.trackList li { grid-template-columns: 31px minmax(0, 1fr); padding: 4px 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.transport button, .track .trackMark { transition: none; }
-	.transport button:hover { transform: none; }
+	.transport button, .trackList li { transition: none; }
+	.transport button:hover, .trackList li:hover { transform: none; }
 }
