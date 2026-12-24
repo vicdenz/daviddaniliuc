@@ -69,8 +69,8 @@ export const education = [
 export const projects = [
 	{
 		title: "Indus",
-		stack: ["React", "TypeScript", "Rails", "Rust", "Kafka", "PostgreSQL", "Redis", "AWS", "Kubernetes", "Terraform", "Helm"],
-		description: "Financial intelligence platform combining live market data, portfolio analytics, and context-aware AI reports, with a Rust and Kafka pipeline processing 10K+ market events per second.",
+		stack: ["React", "Ruby on Rails", "Rust", "Kafka", "PostgreSQL", "AWS"],
+		description: "Financial intelligence platform for live market research, portfolio analytics, and context-aware AI reports.",
 		href: "https://tryindus.ca/",
 		repo: "https://github.com/TryIndus/indus",
 		preview: "/previews/tryindus.webp",
