@@ -57,7 +57,7 @@ export const experiences = [
 
 export const education = [
 	{
-		period: "Expected Aug 2028",
+		period: "Expected Apr 2028",
 		organization: "University of Toronto",
 		description: "Pursuing Computer Science Specialist and Mathematics Major.",
 		logo: "/logos/university-of-toronto-crest.png",
@@ -68,19 +68,19 @@ export const education = [
 
 export const projects = [
 	{
-		title: "StudyUp",
-		stack: ["React", "TypeScript", "Supabase", "Gemini", "Vite"],
-		description: "AI workspace for context-aware tutoring, personalized study plans; built in under eight hours, won first place and $10,000 USD prize at the Lovable x UTMIST International Hackathon, invited to San Francisco to showcase",
-		href: "https://study-up-pi.vercel.app/",
-		repo: "https://github.com/vicdenz/study-up",
-		preview: "/previews/study-up.webp",
-	},
-	{
 		title: "Indus",
-		stack: ["React", "TypeScript", "Rails", "Rust", "Kafka", "PostgreSQL", "AWS", "Terraform", "Helm"],
-		description: "Financial intelligence platform for live market research, portfolio tracking, streaming charts, and AI-powered reports.",
+		stack: ["React", "TypeScript", "Rails", "Rust", "Kafka", "PostgreSQL", "Redis", "AWS", "Kubernetes", "Terraform", "Helm"],
+		description: "Financial intelligence platform combining live market data, portfolio analytics, and context-aware AI reports, with a Rust and Kafka pipeline processing 10K+ market events per second.",
 		href: "https://tryindus.ca/",
 		repo: "https://github.com/TryIndus/indus",
 		preview: "/previews/tryindus.webp",
+	},
+	{
+		title: "StudyUp",
+		stack: ["React", "TypeScript", "Supabase", "Gemini", "Vite"],
+		description: "AI workspace for context-aware tutoring, personalized study plans; built in under eight hours, won first place and $10,000 USD prize at the Lovable x UTMIST International Hackathon, invited to San Francisco to showcase.",
+		href: "https://study-up-pi.vercel.app/",
+		repo: "https://github.com/vicdenz/study-up",
+		preview: "/previews/study-up.webp",
 	},
 ] satisfies readonly Project[];
