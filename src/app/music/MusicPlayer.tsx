@@ -440,7 +440,7 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 					/>
 				</label>
 				<div className={styles.playbackStatus}>
-					{playbackError && <span className={styles.playbackError} role="alert">an error occurred</span>}
+					{playbackError && <span className={styles.playbackError} role="alert">Couldn’t load this song. Press play to try again.</span>}
 				</div>
 			</section>
 

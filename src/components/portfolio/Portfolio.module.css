@@ -91,6 +91,9 @@
 @media (max-width: 680px) {
 	.portfolio {
 		--organization-logo-gutter: 0px;
+		--intro-name-size: clamp(36px, 11.7vw, 50px);
+		--intro-copy-size: clamp(32px, 10.4vw, 44px);
+		--project-stack-size: clamp(13px, 3.7vw, 14.5px);
 	}
 	.introduction { display: block; margin-bottom: 26px; }
 	/* 44px targets, pulled out so the last icon still lines up with the text edge. */
@@ -123,5 +126,7 @@
 	.entryTitle, .projectTitleLink, .organizationLogo { transition: none; }
 	.projectEntry .projectPreview { transform: rotate(2deg); transition: none; }
 	.organizationEntry:hover .entryTitle, .projectEntry:hover .projectTitleLink { font-weight: 700; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 681px) {
 	.organizationEntry:hover .organizationLogo { width: 50px; }
 }

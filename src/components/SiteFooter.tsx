@@ -12,9 +12,9 @@ export default function SiteFooter() {
 				<Link href="/resume">resume</Link>
 			</nav>
 			<div className="site-footer-links">
-				<ExternalLink href="https://github.com/vicdenz/"><LinkIcon name="github" />GitHub</ExternalLink>
-				<ExternalLink href="https://www.linkedin.com/in/david-daniliuc/"><LinkIcon name="linkedin" />LinkedIn</ExternalLink>
-				<ExternalLink href="https://x.com/daviddaniliuc_"><LinkIcon name="twitter" />Twitter</ExternalLink>
+				<ExternalLink href="https://github.com/vicdenz/" label="GitHub"><LinkIcon name="github" /></ExternalLink>
+				<ExternalLink href="https://www.linkedin.com/in/david-daniliuc/" label="LinkedIn"><LinkIcon name="linkedin" /></ExternalLink>
+				<ExternalLink href="https://x.com/daviddaniliuc_" label="X"><LinkIcon name="twitter" /></ExternalLink>
 			</div>
 		</footer>
 	);

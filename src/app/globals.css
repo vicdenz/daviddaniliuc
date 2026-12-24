@@ -113,9 +113,10 @@ html[data-surface="frosted"] .site-footer {
 html[data-surface] .site-footer { padding-top: 18px; padding-bottom: 18px; }
 .site-footer-pages { display: flex; gap: 16px; }
 .site-footer-pages a { color: #344252; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.site-footer-links { display: flex; align-items: center; gap: 24px; }
-.site-footer-links a { display: inline-flex; align-items: center; gap: 6px; color: #05090d; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.site-footer-links svg { display: block; width: 17px; height: 17px; flex: 0 0 17px; }
+.site-footer-links { display: flex; align-items: center; gap: 18px; }
+.site-footer-links a { display: grid; width: 26px; height: 26px; place-items: center; color: #05090d; }
+.site-footer-links a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.site-footer-links svg { display: block; width: 24px; height: 24px; }
 .site-footer-links a:hover { color: #000; }
 .reveal {
 	--reveal-delay: var(--content-reveal-delay-0);
@@ -183,7 +184,7 @@ html[data-surface] .site-footer { padding-top: 18px; padding-bottom: 18px; }
 		margin: 24px auto 5px;
 		padding: 20px 12px var(--page-bottom-padding-mobile, 42px);
 	}
-	.site-page-title { font-size: clamp(48px, 16vw, 66px); }
+	.site-page-title { font-size: clamp(38px, 12.8vw, 60px); }
 	.not-found-page { --page-min-height-mobile: calc(100svh - 140px); }
 	.site-footer {
 		--organization-logo-gutter: 0px;
@@ -201,6 +202,7 @@ html[data-surface] .site-footer { padding-top: 18px; padding-bottom: 18px; }
 	.site-footer-pages,
 	.site-footer-links { align-self: stretch; justify-content: space-between; gap: 0; }
 	.site-footer-pages { border-bottom: 1px solid rgba(24, 40, 59, 0.12); }
-	.site-footer-pages a,
-	.site-footer-links a { display: inline-flex; min-height: 48px; align-items: center; padding: 0 4px; margin: 0 -4px; }
+	.site-footer-pages a { display: inline-flex; min-height: 48px; align-items: center; padding: 0 4px; margin: 0 -4px; }
+	/* 48px targets, pulled out so the logos line up with the page links above. */
+	.site-footer-links a { width: 48px; height: 48px; margin: 0 -12px; }
 }
