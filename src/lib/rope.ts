@@ -79,8 +79,8 @@ function ropeWrap({ thickness, over, drop, tail, strands, cut, spacing }: RopeWr
 	return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, width: `${width}px`, left: `${-edge}px`, spacing: `${spacing}px` };
 }
 
-const wide = ropeWrap({ thickness: 5.5, over: 9.6, drop: 8, tail: 15, strands: 5, cut: 1.4, spacing: 92 });
-const narrow = ropeWrap({ thickness: 4.5, over: 4.8, drop: 3.6, tail: 4.5, strands: 3, cut: 1.3, spacing: 78 });
+const wide = ropeWrap({ thickness: 5.56, over: 9.6, drop: 8, tail: 15.3, strands: 5, cut: 1.4, spacing: 134 });
+const narrow = ropeWrap({ thickness: 4.55, over: 4.8, drop: 3.6, tail: 4.6, strands: 3, cut: 1.3, spacing: 110 });
 
 /** Custom properties for the sheet binding in globals.css. */
 export const ropeProperties = {
