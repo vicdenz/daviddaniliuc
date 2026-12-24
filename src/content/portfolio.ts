@@ -14,7 +14,7 @@ export type Project = {
 	description: string;
 	href: string;
 	repo: string;
-	/** Screenshot of the live site, 1280x800. */
+	/** Screenshot of the live site, 1280x800. Rename the file when replacing it, since the old one stays cached. */
 	preview: string;
 };
 
@@ -79,8 +79,8 @@ export const projects = [
 		title: "Indus",
 		stack: ["React", "TypeScript", "Rails", "Rust", "Kafka", "PostgreSQL", "AWS", "Terraform", "Helm"],
 		description: "Financial intelligence platform for live market research, portfolio tracking, streaming charts, and AI-powered reports.",
-		href: "https://indus-trade.vercel.app/",
+		href: "https://tryindus.ca/",
 		repo: "https://github.com/TryIndus/indus",
-		preview: "/previews/indus.webp",
+		preview: "/previews/tryindus.webp",
 	},
 ] satisfies readonly Project[];
