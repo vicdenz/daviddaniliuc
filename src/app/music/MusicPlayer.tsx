@@ -3,21 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-import type { MusicTrack } from "@/lib/music";
+import Waveform from "@/components/Waveform";
 import { AudioPlaybackRecovery, renewAudioSession } from "@/lib/audio-playback";
+import { formatTime } from "@/lib/format-time";
+import type { MusicTrack } from "@/lib/music";
 
 import styles from "./music.module.css";
 
 // Some browsers stop buffering on a dropped connection without firing an
 // error, so a long wait for data while playing is treated as a failed load.
 const stallTimeoutMs = 15_000;
-
-function formatTime(seconds: number, round = false) {
-	if (!Number.isFinite(seconds)) return "0:00";
-	const wholeSeconds = round ? Math.round(seconds) : Math.floor(seconds);
-	const minutes = Math.floor(wholeSeconds / 60);
-	return `${minutes}:${(wholeSeconds % 60).toString().padStart(2, "0")}`;
-}
 
 function hasMediaSession() {
 	return typeof navigator !== "undefined" && "mediaSession" in navigator;
@@ -53,6 +48,10 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 	const audioRef = useRef<HTMLAudioElement>(null);
 	const progressRef = useRef<HTMLInputElement>(null);
 	const playbackIntent = useRef(false);
+	// True while a playing song is held silent during a scrub, so releasing it plays on.
+	const heldByScrub = useRef(false);
+	const seekKeyDown = useRef(false);
+	const scrubbing = useRef(false);
 	const stallTimer = useRef<number | undefined>(undefined);
 	const mediaActions = useRef<{
 		play: () => void; pause: () => void; move: (step: number) => void; seek: (time: number) => void;
@@ -175,24 +174,42 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 		startPlayback(audio);
 	};
 	const pausePlayback = useCallback((audio: HTMLAudioElement) => {
+		heldByScrub.current = false;
 		playbackIntent.current = false;
 		clearStallWatch();
 		recovery.cancel();
 		audio.pause();
 		setIsPlaying(false);
 	}, [clearStallWatch, recovery]);
-	// Only the play control starts a song; every other player action pauses it.
+	// Silences a playing song during a scrub. A paused song is never held, so it stays paused.
+	const holdPlayback = () => {
+		const audio = audioRef.current;
+		if (!audio || !playbackIntent.current) return;
+		pausePlayback(audio);
+		heldByScrub.current = true;
+		setIsPlaying(true);
+	};
+	const releaseHold = () => {
+		const audio = audioRef.current;
+		if (!audio || !heldByScrub.current) return;
+		heldByScrub.current = false;
+		// Dropped at the very end, the song is over. Playing would restart it.
+		if (recovery.resumeTime === undefined && audio.currentTime >= audio.duration) setIsPlaying(false);
+		else requestPlayback(audio);
+	};
+	// Only the play control starts a song. Seeking keeps it playing or paused; changing songs pauses it.
 	const selectTrack = (index: number) => {
 		const audio = audioRef.current;
 		if (!audio) return;
 		pausePlayback(audio);
+		scrubbing.current = false;
+		setScrubTime(null);
 		if (index === activeTrack) return;
 		recovery.reset();
 		setPlaybackError(false);
 		setActiveTrack(index);
 		setDuration(musicTracks[index].durationSeconds);
 		setCurrentTime(0);
-		setScrubTime(null);
 		if (sessionReady) {
 			audio.setAttribute("src", musicTracks[index].source);
 			audio.load();
@@ -212,7 +229,7 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 	const togglePlayback = () => {
 		const audio = audioRef.current;
 		if (!audio) return;
-		if (playbackIntent.current) pausePlayback(audio);
+		if (playbackIntent.current || heldByScrub.current) pausePlayback(audio);
 		else requestPlayback(audio);
 	};
 
@@ -245,16 +262,17 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 			}
 		}, stallTimeoutMs);
 	};
-	const seek = useCallback((nextTime: number) => {
+	const seek = (nextTime: number) => {
 		const audio = audioRef.current;
 		setScrubTime(null);
 		if (!audio || !Number.isFinite(nextTime)) return;
-		pausePlayback(audio);
 		const clampedTime = Math.min(Math.max(nextTime, 0), duration);
 		if (recovery.resumeTime !== undefined) recovery.resumeTime = clampedTime;
 		else audio.currentTime = clampedTime;
 		setCurrentTime(clampedTime);
-	}, [duration, pausePlayback, recovery]);
+		// A held-down key keeps seeking, so wait for its release.
+		if (!seekKeyDown.current) releaseHold();
+	};
 
 	// React's onChange fires for every input event, so dragging only previews the
 	// position. The native change event fires on release (and on each keyboard
@@ -262,20 +280,25 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 	useEffect(() => {
 		const input = progressRef.current;
 		if (!input) return;
-		const commit = () => seek(input.valueAsNumber);
+		const commit = () => {
+			// After a swipe turns into a page scroll, browsers still fire change when the finger lifts.
+			if (!scrubbing.current) return;
+			scrubbing.current = false;
+			mediaActions.current.seek(input.valueAsNumber);
+		};
 		input.addEventListener("change", commit);
 		return () => input.removeEventListener("change", commit);
-	}, [seek]);
+	}, []);
 
 	useEffect(() => {
 		mediaActions.current = {
 			play: () => {
 				const audio = audioRef.current;
-				if (audio && !playbackIntent.current) requestPlayback(audio);
+				if (audio && !playbackIntent.current && !heldByScrub.current) requestPlayback(audio);
 			},
 			pause: () => {
 				const audio = audioRef.current;
-				if (audio && playbackIntent.current) pausePlayback(audio);
+				if (audio && (playbackIntent.current || heldByScrub.current)) pausePlayback(audio);
 			},
 			move: moveTrack,
 			seek,
@@ -343,6 +366,8 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 					onWaiting={watchForStall}
 					onStalled={watchForStall}
 					onPlaying={(event) => {
+						// Ignore an event queued just before a scrub paused the song.
+						if (event.currentTarget.paused) return;
 						clearStallWatch();
 						playbackIntent.current = true;
 						recovery.succeeded();
@@ -356,7 +381,7 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 						clearStallWatch();
 						playbackIntent.current = false;
 						recovery.cancel();
-						setIsPlaying(false);
+						if (!heldByScrub.current) setIsPlaying(false);
 						syncPositionState(event.currentTarget);
 					}}
 					onEnded={handleTrackEnd}
@@ -377,8 +402,10 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 					<button type="button" onClick={() => moveTrack(1)} aria-label="Next track"><PlayerIcon name="next" /></button>
 				</div>
 
-				<label className={styles.progress}>
-					<span className={styles.srOnly}>Track position</span>
+				<label className={styles.progress} style={progressStyle}>
+					<span className="sr-only">Track position</span>
+					<Waveform className={styles.waveform} bars={track.waveform} />
+					<Waveform className={`${styles.waveform} ${styles.waveformPlayed}`} bars={track.waveform} />
 					<input
 						ref={progressRef}
 						type="range"
@@ -387,17 +414,33 @@ export default function MusicPlayer({ musicTracks, initialTrack }: { musicTracks
 						step="0.01"
 						disabled={!sessionReady}
 						value={Math.min(displayTime, duration)}
-						style={progressStyle}
+						aria-valuetext={`${formatTime(displayTime)} of ${formatTime(duration, true)}`}
 						onChange={(event) => {
-							if (audioRef.current) pausePlayback(audioRef.current);
+							// React also calls this for the native change event, which the effect above handles.
+							if (event.nativeEvent.type !== "input") return;
+							scrubbing.current = true;
+							holdPlayback();
 							setScrubTime(event.currentTarget.valueAsNumber);
 						}}
-						// An interrupted drag never fires change; drop the preview so the clock resumes.
-						onPointerCancel={() => setScrubTime(null)}
+						onKeyDown={() => { seekKeyDown.current = true; }}
+						onKeyUp={() => {
+							seekKeyDown.current = false;
+							releaseHold();
+						}}
+						onBlur={() => {
+							seekKeyDown.current = false;
+							releaseHold();
+						}}
+						// A page scroll or other interruption is not a seek: carry on from the old position.
+						onPointerCancel={() => {
+							scrubbing.current = false;
+							setScrubTime(null);
+							releaseHold();
+						}}
 					/>
 				</label>
 				<div className={styles.playbackStatus}>
-					{playbackError && <span className={styles.playbackError} role="alert">an error occurred</span>}
+					{playbackError && <span className={styles.playbackError} role="alert">Couldn’t load this song. Press play to try again.</span>}
 				</div>
 			</section>
 

@@ -1,9 +1,17 @@
+#version 300 es
+precision highp float;
+
 uniform float uAspect;
 uniform float uTime;
 uniform float uNoiseTime;
 uniform float uReveal;
 uniform float uPixelRatio;
-varying vec2 vUv;
+// Left, bottom, right and top edges, in pixels, of the near-opaque sheets over the backdrop.
+uniform vec4 uCovers[2];
+// Bottom and top, in pixels, of the band behind those sheets to redraw in this frame.
+uniform vec2 uCoveredBand;
+in vec2 vUv;
+out vec4 fragColor;
 
 const vec3 PAPER = vec3(0.980, 0.973, 0.941);
 const vec3 COOL_PAPER = vec3(0.925, 0.941, 0.957);
@@ -133,11 +141,15 @@ vec3 applyDither(vec3 source, vec3 paperColor) {
 	float inkAmount = max(colorDistance.r, max(colorDistance.g, colorDistance.b));
 	float coverage = clamp(inkAmount * 5.0 * DITHER_COVERAGE, 0.0, 1.0);
 	coverage = clamp((coverage - 0.5) * DITHER_CONTRAST + 0.5, 0.0, 1.0);
-	float threshold = mix(bayer4(cell), diffusionThreshold(cell), DITHER_METHOD);
 	float thresholdSoftness = mix(0.002, 0.08, DITHER_SOFTNESS);
-	float occupied = smoothstep(threshold - thresholdSoftness, threshold + thresholdSoftness, coverage);
 	vec3 punched = clamp(paperColor + (source - paperColor) * DITHER_INK_PUNCH, 0.0, 1.0);
 	float primaryMark = ditherMark(localPoint, DITHER_PATTERN, PRIMARY_MARK_SOFTNESS);
+	// Thresholds are costly and only matter where a mark is drawn, a small part of each cell.
+	float occupied = 0.0;
+	if (primaryMark > 0.0) {
+		float threshold = mix(bayer4(cell), diffusionThreshold(cell), DITHER_METHOD);
+		occupied = smoothstep(threshold - thresholdSoftness, threshold + thresholdSoftness, coverage);
+	}
 	vec3 dithered = mix(paperColor, punched, occupied * primaryMark);
 	vec3 primaryResult = mix(source, dithered, DITHER_AMOUNT * LAYER_DITHER);
 
@@ -145,24 +157,35 @@ vec3 applyDither(vec3 source, vec3 paperColor) {
 	vec2 crossPosition = (gl_FragCoord.xy + vec2(1.25, 2.25) * uPixelRatio) / crossCellSize;
 	vec2 crossCell = floor(crossPosition);
 	vec2 crossLocalPoint = fract(crossPosition) - 0.5;
+	float crossMark = ditherMark(crossLocalPoint, 1.0, SECONDARY_DITHER_SOFTNESS);
+	if (crossMark <= 0.0) return primaryResult;
 	float crossThreshold = mix(bayer4(crossCell + vec2(2.0, 1.0)), diffusionThreshold(crossCell + vec2(29.0, 17.0)), DITHER_METHOD);
 	float crossCoverage = clamp(coverage * SECONDARY_DITHER_COVERAGE, 0.0, 1.0);
 	float crossOccupied = smoothstep(crossThreshold - thresholdSoftness, crossThreshold + thresholdSoftness, crossCoverage);
-	float crossMark = ditherMark(crossLocalPoint, 1.0, SECONDARY_DITHER_SOFTNESS);
 	float residualWeight = 1.0 - occupied * primaryMark * 0.68;
 	float crossAlpha = crossOccupied * crossMark * residualWeight * SECONDARY_DITHER_AMOUNT * SECONDARY_DITHER_ENABLED * DITHER_AMOUNT * LAYER_DITHER;
 	vec3 crossInk = clamp(paperColor + (source - paperColor) * DITHER_INK_PUNCH * SECONDARY_DITHER_INK, 0.0, 1.0);
 	return mix(primaryResult, crossInk, crossAlpha);
 }
 
-float routeHeight(float routeId, float x, float time) {
-	float seed = seededHash(vec2(routeId, 0.0), 501.0);
-	float base = mix(-0.34, 0.34, routeId / 3.0) + (seed - 0.5) * 0.10;
+// Furthest a route bends from its base height (0.13), plus room for its line and packets.
+const float ROUTE_REACH = 0.15;
+
+float routeHeight(float routeId, float seed, float base, float x, float time) {
 	float drift = (fbm(vec2(x * 0.72, seed * 4.0) + vec2(time * 0.018, 0.0), 521.0 + routeId) - 0.5) * 0.17;
 	return base + sin(x * 1.8 + seed * 6.283 + time * 0.11) * 0.045 + drift;
 }
 
+bool isCovered(vec4 cover) {
+	return all(greaterThan(gl_FragCoord.xy, cover.xy)) && all(lessThan(gl_FragCoord.xy, cover.zw));
+}
+
 void main() {
+	// Only a trace of the backdrop shows through a sheet, so refresh that area one band at a
+	// time. Discarded pixels keep what an earlier frame drew.
+	bool outsideBand = gl_FragCoord.y < uCoveredBand.x || gl_FragCoord.y >= uCoveredBand.y;
+	if (outsideBand && (isCovered(uCovers[0]) || isCovered(uCovers[1]))) discard;
+
 	float viewportAspect = max(uAspect, 0.001);
 	vec2 viewportScale = viewportAspect >= 1.0
 		? vec2(viewportAspect, 1.0)
@@ -171,10 +194,13 @@ void main() {
 	float sceneExtent = max(viewportScale.x, viewportScale.y);
 	vec2 point = (vUv - 0.5) * viewportScale;
 	vec2 drift = vec2(uNoiseTime * 0.014, -uNoiseTime * 0.009);
-	float revealNoise = fbm(point * 1.45, 673.0);
-	float revealOrder = clamp(length(vUv - 0.5) * 1.28 + (revealNoise - 0.5) * 0.26, 0.0, 0.90);
-	float revealStart = smoothstep(0.0, 0.10, uReveal);
-	float growthReveal = revealStart * (1.0 - smoothstep(uReveal - 0.06, uReveal + 0.16, revealOrder));
+	float growthReveal = 1.0;
+	if (uReveal < 1.0) {
+		float revealNoise = fbm(point * 1.45, 673.0);
+		float revealOrder = clamp(length(vUv - 0.5) * 1.28 + (revealNoise - 0.5) * 0.26, 0.0, 0.90);
+		float revealStart = smoothstep(0.0, 0.10, uReveal);
+		growthReveal = revealStart * (1.0 - smoothstep(uReveal - 0.06, uReveal + 0.16, revealOrder));
+	}
 	float atmosphericReveal = growthReveal * smoothstep(0.06, 0.52, uReveal);
 	float trafficReveal = growthReveal * smoothstep(0.28, 0.72, uReveal);
 
@@ -218,7 +244,10 @@ void main() {
 	float packetAlpha = 0.0;
 	for (int routeIndex = 0; routeIndex < 4; routeIndex++) {
 		float routeId = float(routeIndex);
-		float routeY = routeHeight(routeId, point.x, uTime);
+		float seed = seededHash(vec2(routeId, 0.0), 501.0);
+		float base = mix(-0.34, 0.34, routeId / 3.0) + (seed - 0.5) * 0.10;
+		if (abs(point.y - base) > ROUTE_REACH) continue;
+		float routeY = routeHeight(routeId, seed, base, point.x, uTime);
 		float route = line(point.y - routeY, 0.0026);
 		float dash = smoothstep(0.42, 0.58, sin(point.x * 56.0 + routeId * 2.7 - uTime * 0.34) * 0.5 + 0.5);
 		routeAlpha = max(routeAlpha, route * dash);
@@ -247,5 +276,5 @@ void main() {
 	color = mix(color, mix(COBALT, INK, 0.30), scan * 0.11 * LAYER_SCAN * trafficReveal);
 
 	color = applyDither(color, PAPER);
-	gl_FragColor = vec4(color, 1.0);
+	fragColor = vec4(color, 1.0);
 }

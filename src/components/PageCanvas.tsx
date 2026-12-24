@@ -1,14 +1,11 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type TransitionEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type TransitionEvent, type ReactNode } from "react";
 
 import { SITE_ANIMATION } from "@/components/backdrop/config";
 import { PageReadyProvider } from "@/components/PageReadyContext";
+import TopographicBackdrop from "@/components/TopographicBackdrop";
 
-// Start fetching the graphics bundle as soon as the page shell hydrates rather
-// than waiting for Suspense to render the lazy component.
-const topographicBackdropModule = import("@/components/TopographicBackdrop");
-const TopographicBackdrop = lazy(() => topographicBackdropModule);
 const pageAnimationStyle = {
 	"--loader-fade-duration": `${SITE_ANIMATION.loaderFadeMs}ms`,
 	"--loader-fade-easing": SITE_ANIMATION.loaderFadeEasing,
@@ -34,6 +31,7 @@ interface PageCanvasProps {
 }
 
 export default function PageCanvas({ children }: PageCanvasProps) {
+	const [fontsReady, setFontsReady] = useState(false);
 	const [loaderPhase, setLoaderPhase] = useState<"loading" | "fading" | "ready">("loading");
 	const exitStarted = useRef(false);
 	const readyFrame = useRef<number | null>(null);
@@ -73,35 +71,36 @@ export default function PageCanvas({ children }: PageCanvasProps) {
 		};
 	}, [exitLoader]);
 
+	// Text is readable before hydration, so never move a visitor who has already scrolled.
 	useEffect(() => {
 		const previousScrollRestoration = window.history.scrollRestoration;
 		window.history.scrollRestoration = "manual";
-		window.scrollTo(0, 0);
 
 		return () => {
 			window.history.scrollRestoration = previousScrollRestoration;
 		};
 	}, []);
 
-	const handleBackdropReady = useCallback(() => {
-		const fontsReady = document.fonts?.ready ?? Promise.resolve();
-		void fontsReady.then(exitLoader);
-	}, [exitLoader]);
+	useEffect(() => {
+		let mounted = true;
+		void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+			if (mounted) setFontsReady(true);
+		});
+		return () => { mounted = false; };
+	}, []);
 
-	const pageReady = loaderPhase === "ready";
+	const backdropVisible = loaderPhase === "ready";
 	const loaderVisible = loaderPhase === "loading";
 	const handleLoaderTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
 		if (event.propertyName === "opacity" && loaderPhase === "fading") finishLoader();
 	};
 
 	return (
-		<PageReadyProvider value={pageReady}>
+		<PageReadyProvider value={fontsReady}>
 			<div className="page-canvas" style={pageAnimationStyle}>
 				{loaderPhase !== "ready" && <div className={`page-loader${loaderVisible ? "" : " page-loader-hidden"}`} aria-hidden="true" onTransitionEnd={handleLoaderTransitionEnd} />}
-				<Suspense fallback={null}>
-					<TopographicBackdrop onReady={handleBackdropReady} reveal={pageReady} />
-				</Suspense>
-				<div className={`page-content${pageReady ? " page-content-ready" : ""}`}>{children}</div>
+				<TopographicBackdrop onReady={exitLoader} reveal={backdropVisible} />
+				<div className="page-content">{children}</div>
 			</div>
 		</PageReadyProvider>
 	);

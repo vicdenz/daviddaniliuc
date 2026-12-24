@@ -14,6 +14,8 @@ export type Project = {
 	description: string;
 	href: string;
 	repo: string;
+	/** Screenshot of the live site, 1280x800. Rename the file when replacing it, since the old one stays cached. */
+	preview: string;
 };
 
 export const experiences = [
@@ -55,7 +57,7 @@ export const experiences = [
 
 export const education = [
 	{
-		period: "Expected Aug 2028",
+		period: "Expected Apr 2028",
 		organization: "University of Toronto",
 		description: "Pursuing Computer Science Specialist and Mathematics Major.",
 		logo: "/logos/university-of-toronto-crest.png",
@@ -66,17 +68,19 @@ export const education = [
 
 export const projects = [
 	{
-		title: "StudyUp",
-		stack: ["React", "TypeScript", "Supabase", "Gemini", "Vite"],
-		description: "AI workspace for context-aware tutoring, personalized study plans; built in under eight hours, won first place and $10,000 USD prize at the Lovable x UTMIST International Hackathon, invited to San Francisco to showcase",
-		href: "https://study-up-pi.vercel.app/",
-		repo: "https://github.com/vicdenz/study-up",
+		title: "Indus",
+		stack: ["React", "Ruby on Rails", "Rust", "Kafka", "PostgreSQL", "AWS"],
+		description: "Financial intelligence platform for live market research, portfolio analytics, and context-aware AI reports.",
+		href: "https://tryindus.ca/",
+		repo: "https://github.com/TryIndus/indus",
+		preview: "/previews/tryindus.webp",
 	},
 	{
-		title: "Indus",
-		stack: ["React", "TypeScript", "Rails", "Rust", "Kafka", "PostgreSQL", "AWS", "Terraform", "Helm"],
-		description: "Financial intelligence platform for live market research, portfolio tracking, streaming charts, and AI-powered reports.",
-		href: "https://indus-trade.vercel.app/",
-		repo: "https://github.com/TryIndus/indus",
+		title: "StudyUp",
+		stack: ["React", "TypeScript", "Supabase", "Gemini", "Vite"],
+		description: "AI workspace for context-aware tutoring, personalized study plans; built in under eight hours, won first place and $10,000 USD prize at the Lovable x UTMIST International Hackathon, invited to San Francisco to showcase.",
+		href: "https://study-up-pi.vercel.app/",
+		repo: "https://github.com/vicdenz/study-up",
+		preview: "/previews/study-up.webp",
 	},
 ] satisfies readonly Project[];

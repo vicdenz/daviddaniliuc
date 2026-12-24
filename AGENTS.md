@@ -1,6 +1,6 @@
 # David Daniliuc — Website
 
-Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
+Personal site: Next.js, React, TypeScript and a hand-written WebGL 2 backdrop.
 
 ## Useful places
 
@@ -20,6 +20,7 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 - `npm run test:audio` — range/session tests; needs Node.js 22.6+
 - `npm run test:audio:http` — streaming/access tests against a running server with MP3s; override localhost:3000 with `AUDIO_TEST_BASE_URL`
 - `npm run check:audio` — validate the manifest and local MP3s
+- `npm run build:waveforms` — rebuild the player's waveforms; needs ffmpeg
 - `npm run sync:resume` / `npm run sync:transcript` — update the public PDF; add `-- --check` to exit 1 if missing or outdated without writing
 - `npm run test:prep` — Prep HTTP and restart persistence tests; needs a running server
 - `npm run deploy:preview` / `npm run deploy:prod` — CLI deployments
@@ -35,7 +36,8 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 - Keep `private/` limited to audio. The manifest is tracked; MP3s are ignored, so fresh clones restore them from a local backup. Never force-add MP3s or rewrite Git history without an explicit request.
 - The manifest is the only track list for the player, endpoint and deployment check. IDs are unique and `session` is reserved. Its order is the display order; `"demo": true` shows a `[demo]` tag.
 - `/music?track=<id>` opens paused on that track, then the address bar settles on `/music`. Changing an ID breaks links shared with the old one.
-- Only the play control starts a song, including the system media play action. Selecting a song, next/previous and seeking all pause it, and a song stops when it ends.
+- Only the play control starts a song, including the system media play action. Selecting a song and next/previous pause it, and a song stops when it ends. Seeking is silent while dragging, then a playing song carries on from the new point and a paused one stays paused.
+- `src/content/waveforms.json` holds the bar heights drawn by the player. After adding or replacing a song, run `npm run build:waveforms` and commit it; `check:audio` fails if it is missing or outdated.
 - `src/lib/music.ts` passes only display metadata and playback URLs to the client.
 - `/api/audio/[trackId]` streams with range support; `outputFileTracingIncludes` bundles the MP3s. Preserve cookie validation, session renewal and private/no-store caching.
 - Preview and Production need `AUDIO_SESSION_SECRET` (32+ characters), and changing it requires a redeploy. Only `next dev` has a fallback, so set it locally for `next start`.
@@ -56,8 +58,11 @@ Personal site: Next.js, React, TypeScript, Three.js, React Three Fiber.
 
 ## Constraints
 
-- Preserve the shared loader, backdrop, footer, local fonts (`src/app/fonts/`) and reduced-motion support.
-- Keep one demand-driven shader plane; avoid heavy visual dependencies or post-processing without a clear reason.
+- Switches: `PAGE_SURFACE` in `src/app/layout.tsx` picks the paper or frosted sheet; `SHOW_LATEST_TRACK` in `src/components/portfolio/Portfolio.tsx` shows the home page song strip.
+- Text never waits for the backdrop: the loader sits behind the content and only hides the shader until its first frame.
+- Project previews in `public/previews/` are 1280x800 screenshots of the live sites; retake them when a site changes.
+- Preserve the shared loader, backdrop, footer, local fonts (`src/app/fonts/`; the site loads the `Latin` and `Caption` subsets made from the `Variable` files, so re-subset with `pyftsubset` for other characters or weights) and reduced-motion support.
+- Keep one demand-driven shader pass in `src/components/backdrop/`. It redraws the faint area behind the paper sheets one band per frame and rests at 30 fps; avoid heavy visual dependencies or post-processing without a clear reason.
 - Match the warm paper, black/gray and restrained blue styling. Keep layouts responsive and accessible.
 - Keep facts and links accurate; do not invent claims or metrics.
 - Prefer focused changes and relevant validation.

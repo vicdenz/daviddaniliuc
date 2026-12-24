@@ -13,13 +13,19 @@ for (const track of tracks) {
 	}
 	ids.add(track.id);
 }
+const waveforms = JSON.parse(await readFile(new URL("../src/content/waveforms.json", import.meta.url), "utf8"));
 let missing = false;
+let outdated = false;
 
-for (const { filename } of tracks) {
+for (const { id, filename } of tracks) {
 	const file = new URL(`../private/audio/${filename}`, import.meta.url);
 	try {
 		const info = await stat(file);
 		if (!info.isFile() || info.size === 0) throw new Error("Empty or invalid file");
+		if (waveforms[id]?.bytes !== info.size) {
+			console.error(`Missing or outdated waveform: ${id}`);
+			outdated = true;
+		}
 	} catch {
 		console.error(`Missing or empty local audio: private/audio/${filename}`);
 		missing = true;
@@ -28,6 +34,9 @@ for (const { filename } of tracks) {
 
 if (missing) {
 	console.error("Restore the MP3s from your local backup before building or deploying. Git clones do not include them.");
+	process.exitCode = 1;
+} else if (outdated) {
+	console.error("Run npm run build:waveforms, then commit src/content/waveforms.json.");
 	process.exitCode = 1;
 } else {
 	console.log("Local audio files are ready for deployment.");
