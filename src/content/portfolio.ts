@@ -12,10 +12,14 @@ export type Project = {
 	title: string;
 	stack: readonly string[];
 	description: string;
-	href: string;
-	repo: string;
-	/** Screenshot of the live site, 1280x800. Rename the file when replacing it, since the old one stays cached. */
-	preview: string;
+	/** External site. Optional when the project has a case study instead. */
+	href?: string;
+	/** Public source. Leave out for private repositories. */
+	repo?: string;
+	/** Internal case-study page; when set, the title links here. */
+	caseStudy?: string;
+	/** Screenshot of the live site, 1280x800, shown on hover. Needs `href`. Rename the file when replacing it, since the old one stays cached. */
+	preview?: string;
 };
 
 export const experiences = [
@@ -68,11 +72,18 @@ export const education = [
 
 export const projects = [
 	{
+		title: "Savi Split",
+		stack: ["Go", "MongoDB", "React Native", "TypeScript", "Bazel"],
+		description: "Shared expenses for Savi Finance: pay for dinner, split it with anyone, and your budget counts only your share. When a friend pays you back, the app finds the deposit and closes the debt.",
+		caseStudy: "/projects/savi-split",
+	},
+	{
 		title: "Indus",
 		stack: ["React", "Ruby on Rails", "Rust", "Kafka", "PostgreSQL", "AWS"],
 		description: "Financial intelligence platform for live market research, portfolio analytics, and context-aware AI reports.",
 		href: "https://tryindus.ca/",
 		repo: "https://github.com/TryIndus/indus",
+		caseStudy: "/projects/indus",
 		preview: "/previews/tryindus.webp",
 	},
 	{
@@ -81,6 +92,7 @@ export const projects = [
 		description: "AI workspace for context-aware tutoring, personalized study plans; built in under eight hours, won first place and $10,000 USD prize at the Lovable x UTMIST International Hackathon, invited to San Francisco to showcase.",
 		href: "https://study-up-pi.vercel.app/",
 		repo: "https://github.com/vicdenz/study-up",
+		caseStudy: "/projects/study-up",
 		preview: "/previews/study-up.webp",
 	},
 ] satisfies readonly Project[];
