@@ -6,13 +6,11 @@
 	--cs-panel: rgba(250, 248, 240, 0.9);
 	--cs-panel-solid: #fbfaf4;
 	--cs-shot-height: 460px;
-	width: min(calc(100% - 24px), 1140px);
-	padding-left: clamp(18px, 3vw, 30px);
 }
-/* The case study sheet is wider than other pages (contents column plus article), so the footer matches it. */
-:global(html):has(.caseStudy) :global(.site-footer) {
+/* The case study sheet is wider than other pages (contents column plus article) and has no logo gutter. */
+:global(html) :global(.site-sheet):has(.caseStudy) {
+	--sheet-max-width: 1140px;
 	--organization-logo-gutter: 0px;
-	width: min(calc(100% - 24px), 1140px);
 }
 
 /* Header */
@@ -183,7 +181,7 @@
 @media (max-width: 680px) {
 	.wideOnly { display: none; }
 	.compactOnly { display: block; }
-	.caseStudy { --cs-shot-height: 340px; padding-left: 12px; }
+	.caseStudy { --cs-shot-height: 340px; }
 	.titleRow { flex-direction: column; align-items: flex-start; gap: 14px; }
 	.backLink { order: -1; }
 	.details { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bottom: 14px; }
