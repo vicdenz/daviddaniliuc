@@ -6,11 +6,11 @@ export type BackdropFrame = {
 	time: number;
 	noiseTime: number;
 	reveal: number;
-	/** Left, bottom, right and top of up to two paper sheets, in CSS pixels from the bottom left. */
-	covers: Float32Array;
+	/** Left, bottom, right and top of the paper sheet, in CSS pixels from the bottom left. */
+	cover: Float32Array;
 };
 
-const uniformNames = ["uAspect", "uTime", "uNoiseTime", "uReveal", "uPixelRatio", "uCovers", "uCoveredBand"] as const;
+const uniformNames = ["uAspect", "uTime", "uNoiseTime", "uReveal", "uPixelRatio", "uCover", "uCoveredBand"] as const;
 
 /** Starts compiling the backdrop shader, or returns null where WebGL 2 is unavailable. */
 export function createRenderer(canvas: HTMLCanvasElement) {
@@ -29,7 +29,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 	}
 	gl.linkProgram(program);
 	let uniforms: Record<(typeof uniformNames)[number], WebGLUniformLocation | null> | undefined;
-	const scaledCovers = new Float32Array(8);
+	const scaledCover = new Float32Array(4);
 	let band = 0;
 
 	return {
@@ -42,7 +42,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 			uniforms = Object.fromEntries(uniformNames.map((name) => [name, gl.getUniformLocation(program, name)])) as typeof uniforms;
 			return true;
 		},
-		draw({ time, noiseTime, reveal, covers }: BackdropFrame, width: number, height: number, pixelRatio: number) {
+		draw({ time, noiseTime, reveal, cover }: BackdropFrame, width: number, height: number, pixelRatio: number) {
 			if (!uniforms) return;
 			const pixelWidth = Math.floor(width * pixelRatio);
 			const pixelHeight = Math.floor(height * pixelRatio);
@@ -52,13 +52,13 @@ export function createRenderer(canvas: HTMLCanvasElement) {
 				canvas.height = pixelHeight;
 				gl.viewport(0, 0, pixelWidth, pixelHeight);
 			}
-			for (let index = 0; index < covers.length; index++) scaledCovers[index] = covers[index] * pixelRatio;
+			for (let index = 0; index < cover.length; index++) scaledCover[index] = cover[index] * pixelRatio;
 			gl.uniform1f(uniforms.uAspect, width / Math.max(height, 1));
 			gl.uniform1f(uniforms.uPixelRatio, pixelRatio);
 			gl.uniform1f(uniforms.uTime, time);
 			gl.uniform1f(uniforms.uNoiseTime, noiseTime);
 			gl.uniform1f(uniforms.uReveal, reveal);
-			gl.uniform4fv(uniforms.uCovers, scaledCovers);
+			gl.uniform4fv(uniforms.uCover, scaledCover);
 			// Resizing clears the canvas, so that frame redraws everything.
 			band = (band + 1) % BACKDROP_ANIMATION.coveredBands;
 			const bandHeight = pixelHeight / BACKDROP_ANIMATION.coveredBands;

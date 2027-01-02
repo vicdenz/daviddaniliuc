@@ -31,8 +31,10 @@ export default function RootLayout({
 		<html lang="en" className={`${geist.variable} ${geistMono.variable}`} data-surface={PAGE_SURFACE}>
 			<body>
 				<PageCanvas>
-					{children}
-					<SiteFooter />
+					<div className="site-sheet">
+						{children}
+						<SiteFooter />
+					</div>
 				</PageCanvas>
 			</body>
 		</html>

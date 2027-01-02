@@ -6,9 +6,9 @@ uniform float uTime;
 uniform float uNoiseTime;
 uniform float uReveal;
 uniform float uPixelRatio;
-// Left, bottom, right and top edges, in pixels, of the near-opaque sheets over the backdrop.
-uniform vec4 uCovers[2];
-// Bottom and top, in pixels, of the band behind those sheets to redraw in this frame.
+// Left, bottom, right and top edges, in pixels, of the near-opaque sheet over the backdrop.
+uniform vec4 uCover;
+// Bottom and top, in pixels, of the band behind that sheet to redraw in this frame.
 uniform vec2 uCoveredBand;
 in vec2 vUv;
 out vec4 fragColor;
@@ -184,7 +184,7 @@ void main() {
 	// Only a trace of the backdrop shows through a sheet, so refresh that area one band at a
 	// time. Discarded pixels keep what an earlier frame drew.
 	bool outsideBand = gl_FragCoord.y < uCoveredBand.x || gl_FragCoord.y >= uCoveredBand.y;
-	if (outsideBand && (isCovered(uCovers[0]) || isCovered(uCovers[1]))) discard;
+	if (outsideBand && isCovered(uCover)) discard;
 
 	float viewportAspect = max(uAspect, 0.001);
 	vec2 viewportScale = viewportAspect >= 1.0
