@@ -2,7 +2,6 @@
 	--ink: #05090d;
 	--muted: #263746;
 	--quiet: #465565;
-	--organization-logo-gutter: 64px;
 	--entry-title-size: clamp(25px, 3.2vw, 32px);
 	--entry-detail-size: clamp(15.5px, 1.956vw, 19.56px);
 	--project-stack-size: calc(var(--entry-detail-size) - 1px);
@@ -90,7 +89,6 @@
 
 @media (max-width: 680px) {
 	.portfolio {
-		--organization-logo-gutter: 0px;
 		--intro-name-size: clamp(36px, 11.7vw, 50px);
 		--intro-copy-size: clamp(32px, 10.4vw, 44px);
 		--project-stack-size: clamp(13px, 3.7vw, 14.5px);

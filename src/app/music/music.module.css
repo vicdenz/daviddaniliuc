@@ -2,8 +2,6 @@
 	--music-ink: #05090d;
 	--music-muted: #465565;
 	--music-error: #a13f38;
-	--page-min-height: calc(100svh - 180px);
-	--page-min-height-mobile: calc(100svh - 140px);
 	--page-bottom-padding: 22px;
 	--page-bottom-padding-mobile: 16px;
 }

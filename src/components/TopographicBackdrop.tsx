@@ -11,16 +11,15 @@ type TopographicBackdropProps = {
 	reveal: boolean;
 };
 
-/** Finds the parts of the canvas behind the paper sheets, as left, bottom, right, top. */
-function measureCovers(covers: Float32Array, viewportHeight: number) {
-	covers.fill(0);
+/** Finds the part of the canvas behind the paper sheet, as left, bottom, right, top. */
+function measureCover(cover: Float32Array, viewportHeight: number) {
+	cover.fill(0);
 	if (document.documentElement.dataset.surface !== "paper") return;
+	const sheet = document.querySelector(".site-sheet");
+	if (!sheet) return;
 	const margin = BACKDROP_ANIMATION.coverMargin;
-	document.querySelectorAll(".site-page, .site-footer").forEach((sheet, index) => {
-		if (index > 1) return;
-		const { left, right, top, bottom } = sheet.getBoundingClientRect();
-		covers.set([left + 2, viewportHeight - bottom + margin, right - 2, viewportHeight - top - margin], index * 4);
-	});
+	const { left, right, top, bottom } = sheet.getBoundingClientRect();
+	cover.set([left + 2, viewportHeight - bottom + margin, right - 2, viewportHeight - top - margin]);
 }
 
 export default function TopographicBackdrop({ onReady, reveal }: TopographicBackdropProps) {
@@ -38,7 +37,7 @@ export default function TopographicBackdrop({ onReady, reveal }: TopographicBack
 		if (!canvas) return;
 		const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 		const animation = createBackdropAnimation();
-		const covers = new Float32Array(8);
+		const cover = new Float32Array(4);
 		let renderer: ReturnType<typeof createRenderer> = null;
 		let started = false;
 		let frame = 0;
@@ -49,10 +48,10 @@ export default function TopographicBackdrop({ onReady, reveal }: TopographicBack
 			const height = canvas.clientHeight;
 			const pixelRatio = Math.min(Math.max(window.devicePixelRatio, 1), BACKDROP_ANIMATION.maxPixelRatio);
 			// A still frame is not redrawn on scroll, so it has to be complete.
-			if (moving) measureCovers(covers, height);
-			else covers.fill(0);
+			if (moving) measureCover(cover, height);
+			else cover.fill(0);
 			const still = { time: 0, noiseTime: 0, reveal: revealRef.current && motionQuery.matches ? 1 : 0 };
-			renderer?.draw({ ...(moving ? animation.state : still), covers }, width, height, pixelRatio);
+			renderer?.draw({ ...(moving ? animation.state : still), cover }, width, height, pixelRatio);
 		};
 		const isMoving = () => started && revealRef.current && !motionQuery.matches;
 		const tick = (timestamp: number) => {
